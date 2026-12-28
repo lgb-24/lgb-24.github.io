@@ -1,0 +1,159 @@
+
+/* 板块化主页与详情页样式 —— 沿用 ParticleX 的白卡片 / 蓝粉渐变 */
+#home-posts .post.board-card {
+    padding: 34px 40px 30px;
+    position: relative;
+}
+.board-lead {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 0 20px #d9d9d980;
+    margin-bottom: 25px;
+    padding: 30px 40px;
+    text-align: center;
+}
+.board-lead h2 {
+    color: #66afef;
+    font-size: 26px;
+    margin: 0 0 10px;
+}
+.board-lead p {
+    color: #5c6b72;
+    font-size: 14px;
+    line-height: 1.9;
+    margin: 0;
+}
+.board-head {
+    align-items: center;
+    border-bottom: 1px dashed #e3e9f5;
+    display: flex;
+    gap: 16px;
+    padding-bottom: 16px;
+}
+.board-no {
+    background: linear-gradient(120deg, #9abbf7 0%, #ffbbf4 100%);
+    border-radius: 14px;
+    color: #fff;
+    flex: 0 0 auto;
+    font-size: 20px;
+    font-weight: 800;
+    height: 46px;
+    line-height: 46px;
+    text-align: center;
+    width: 46px;
+}
+.board-titles { flex: 1 1 auto; min-width: 0; }
+.board-title {
+    color: #66afef;
+    font-size: 24px;
+    margin: 0;
+    text-align: left;
+}
+.board-title a, .board-title a:hover { color: #66afef; text-decoration: none; }
+.board-en { color: #9aa7ad; font-size: 12px; letter-spacing: .6px; margin-top: 4px; }
+.board-count {
+    color: #9aa7ad;
+    flex: 0 0 auto;
+    font-size: 13px;
+}
+.board-intro {
+    color: #43535a;
+    font-size: 15px;
+    line-height: 2;
+    margin: 18px 0 14px;
+}
+.board-topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.board-chip {
+    background: #f0f6ff;
+    border: 1px solid #e0ebff;
+    border-radius: 12px;
+    color: #5b7cb6;
+    font-size: 12px;
+    padding: 4px 12px;
+}
+.board-chip.tool { background: #fff2fa; border-color: #ffe1f3; color: #b46a99; }
+.board-files {
+    background: #fafbff;
+    border-radius: 14px;
+    margin-bottom: 16px;
+    padding: 16px 20px;
+}
+.board-files-label {
+    color: #8a99a0;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+.board-files ul, .board-toc ul { list-style: none; margin: 0; padding: 0; }
+.board-files li, .board-toc li { line-height: 2; font-size: 14px; }
+.board-files li::before { content: "▸ "; color: #9abbf7; }
+.board-files a, .board-toc a { color: #43535a; text-decoration: none; }
+.board-files a:hover, .board-toc a:hover { color: #66afef; }
+.board-files .src-note { color: #9aa7ad; font-size: 12px; margin-left: 8px; }
+.board-enter {
+    background: linear-gradient(120deg, #9abbf7 0%, #ffbbf4 100%);
+    border-radius: 20px;
+    box-shadow: 2px 2px 10px 0 #ffbbf47a;
+    color: #fff;
+    display: inline-block;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 10px 26px;
+    text-decoration: none;
+    transition: box-shadow .25s ease-out, transform .25s ease-out;
+}
+.board-enter:hover { box-shadow: -2px -2px 10px 0 #9abbf77a; color: #fff; transform: translate(-2px, -2px); }
+
+/* 板块详情 / 板块总览页 */
+.board-crumb { color: #9aa7ad; font-size: 13px; margin-bottom: 18px; }
+.board-crumb a { color: #5c6b72; text-decoration: none; }
+.board-crumb a:hover { color: #66afef; }
+.board-h1 { color: #66afef; font-size: 34px; margin: 0 0 6px; }
+.board-meta { color: #9aa7ad; font-size: 13px; letter-spacing: .5px; }
+.board-toc {
+    background: #fafbff;
+    border-left: 4px solid #9abbf7;
+    border-radius: 0 14px 14px 0;
+    margin: 26px 0;
+    padding: 16px 24px;
+}
+.board-toc h3 { color: #5b7cb6; font-size: 16px; margin: 0 0 8px; }
+.board-sources section { border-top: 1px solid #eef2f8; margin-top: 40px; padding-top: 24px; }
+.board-src-title { color: #43535a; font-size: 24px; margin: 0 0 4px; }
+.board-src-note { color: #9aa7ad; font-size: 13px; margin: 0 0 18px; }
+.md-body { line-height: 1.9; }
+.md-body h1 { font-size: 26px; }
+.md-body h2 { font-size: 22px; }
+.md-body h3 { font-size: 18px; }
+.md-body h4 { font-size: 16px; }
+.md-body pre { border-radius: 12px; }
+.md-body table:not(.hljs-ln) { width: 100%; }
+.board-back { margin: 50px 0 10px; text-align: center; }
+.board-back a {
+    background: #f0f6ff;
+    border-radius: 16px;
+    color: #5b7cb6;
+    display: inline-block;
+    font-size: 14px;
+    margin: 0 6px;
+    padding: 10px 22px;
+    text-decoration: none;
+}
+.board-index-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin: 24px 0; }
+.board-index-item {
+    background: #fafbff;
+    border: 1px solid #e6eeff;
+    border-radius: 14px;
+    padding: 16px 20px;
+}
+.board-index-item a { color: #66afef; font-size: 17px; font-weight: bold; text-decoration: none; }
+.board-index-item p { color: #6b7b82; font-size: 13px; line-height: 1.8; margin: 6px 0 0; }
+.board-index-item .idx { color: #9aa7ad; font-size: 12px; margin-right: 8px; }
+@media (max-width: 900px) {
+    #home-posts .post.board-card { padding: 20px 22px; }
+    .board-lead { padding: 22px; }
+    .board-title { font-size: 20px; }
+    .board-h1 { font-size: 26px; }
+    .board-files { padding: 12px 14px; }
+}
