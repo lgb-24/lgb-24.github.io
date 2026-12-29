@@ -76,11 +76,11 @@ mixins.home = {
             w = head.clientWidth; h = head.clientHeight;
             canvas.width = w * dpr; canvas.height = h * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            var count = Math.min(130, Math.floor(w * h / 14000));
+            var count = Math.min(170, Math.floor(w * h / 10000));
             stars = Array.from({ length: count }, function () {
                 return {
                     x: Math.random() * w, y: Math.random() * h,
-                    r: Math.random() * 1.7 + 0.4,
+                    r: Math.random() * 2.3 + 0.6,
                     s: Math.random() * 0.35 + 0.08,
                     phase: Math.random() * Math.PI * 2
                 };
@@ -92,8 +92,10 @@ mixins.home = {
                 var tw = 0.45 + 0.55 * Math.abs(Math.sin(t / 900 + st.phase));
                 ctx.beginPath();
                 ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-                ctx.fillStyle = "rgba(255,255,255," + (0.75 * tw) + ")";
-                ctx.shadowColor = "rgba(170,210,255,.9)";
+                var palette = ["47,127,224", "224,91,181", "123,108,240", "20,184,166"];
+                var rgb = palette[Math.floor(st.phase * 10) % palette.length];
+                ctx.fillStyle = "rgba(" + rgb + "," + (0.85 * tw) + ")";
+                ctx.shadowColor = "rgba(" + rgb + ",.9)";
                 ctx.shadowBlur = 8 * tw;
                 ctx.fill();
                 if (!reduced) {
