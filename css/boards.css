@@ -269,3 +269,17 @@ body {
     html { scroll-behavior: auto; }
 }
 
+
+/* Aurora dynamic background (2027-01-01): hero canvas blends over the
+   photo, page background slowly breathes. Light theme unchanged. */
+.lgb-stars { opacity: .92; }
+@keyframes lgb-aurora-body {
+    0% { background-position: 0% 0%, 100% 0%, 0 0; }
+    50% { background-position: 18% 6%, 82% 4%, 0 0; }
+    100% { background-position: 0% 0%, 100% 0%, 0 0; }
+}
+body {
+    background-size: 140% 140%, 140% 140%, auto;
+    animation: lgb-aurora-body 26s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { body { animation: none; } }

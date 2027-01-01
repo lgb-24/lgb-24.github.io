@@ -65,49 +65,82 @@ mixins.home = {
     }
 
     function starfield(head) {
+        /* Aurora flow background: drifting colour blobs + soft rising
+           particles, gentle mouse parallax. Light-theme friendly. */
         var canvas = document.createElement("canvas");
         canvas.className = "lgb-stars";
         canvas.setAttribute("aria-hidden", "true");
         head.appendChild(canvas);
         var ctx = canvas.getContext("2d");
-        var stars = [], w = 0, h = 0;
+        var w = 0, h = 0, mx = 0, my = 0, tx = 0, ty = 0;
+        var blobs = [
+            { c: "59,130,246",  r: .55, sx: .22, sy: .30, ax: .16, ay: .12, sp: .00016, ph: 0 },
+            { c: "236,72,153",  r: .48, sx: .80, sy: .22, ax: .14, ay: .16, sp: .00013, ph: 2.1 },
+            { c: "139,92,246",  r: .52, sx: .62, sy: .78, ax: .18, ay: .10, sp: .00011, ph: 4.2 },
+            { c: "20,184,166",  r: .42, sx: .18, sy: .82, ax: .12, ay: .14, sp: .00019, ph: 1.3 },
+            { c: "251,191,36",  r: .34, sx: .92, sy: .68, ax: .10, ay: .12, sp: .00015, ph: 5.4 }
+        ];
+        var dots = [];
         function resize() {
             var dpr = Math.min(window.devicePixelRatio || 1, 2);
             w = head.clientWidth; h = head.clientHeight;
             canvas.width = w * dpr; canvas.height = h * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            var count = Math.min(170, Math.floor(w * h / 10000));
-            stars = Array.from({ length: count }, function () {
+            var count = Math.min(90, Math.floor(w * h / 16000));
+            dots = Array.from({ length: count }, function () {
                 return {
                     x: Math.random() * w, y: Math.random() * h,
-                    r: Math.random() * 2.3 + 0.6,
-                    s: Math.random() * 0.35 + 0.08,
-                    phase: Math.random() * Math.PI * 2
+                    r: Math.random() * 2 + .6,
+                    s: Math.random() * .3 + .06,
+                    phase: Math.random() * Math.PI * 2,
+                    depth: Math.random() * .8 + .2
                 };
             });
         }
         function draw(t) {
+            mx += (tx - mx) * .04; my += (ty - my) * .04;
             ctx.clearRect(0, 0, w, h);
-            stars.forEach(function (st) {
-                var tw = 0.45 + 0.55 * Math.abs(Math.sin(t / 900 + st.phase));
+            ctx.globalCompositeOperation = "source-over";
+            blobs.forEach(function (b) {
+                var x = (b.sx + Math.sin(t * b.sp + b.ph) * b.ax) * w + mx * 26 * b.r;
+                var y = (b.sy + Math.cos(t * b.sp * 1.3 + b.ph) * b.ay) * h + my * 20 * b.r;
+                var rad = Math.max(w, h) * b.r;
+                var g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+                g.addColorStop(0, "rgba(" + b.c + ",.34)");
+                g.addColorStop(.55, "rgba(" + b.c + ",.14)");
+                g.addColorStop(1, "rgba(" + b.c + ",0)");
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, w, h);
+            });
+            var palette = ["47,127,224", "224,91,181", "123,108,240", "20,184,166"];
+            dots.forEach(function (d) {
+                var tw = .4 + .6 * Math.abs(Math.sin(t / 1100 + d.phase));
+                var rgb = palette[Math.floor(d.phase * 10) % palette.length];
                 ctx.beginPath();
-                ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-                var palette = ["47,127,224", "224,91,181", "123,108,240", "20,184,166"];
-                var rgb = palette[Math.floor(st.phase * 10) % palette.length];
-                ctx.fillStyle = "rgba(" + rgb + "," + (0.85 * tw) + ")";
-                ctx.shadowColor = "rgba(" + rgb + ",.9)";
-                ctx.shadowBlur = 8 * tw;
+                ctx.arc(d.x + mx * 14 * d.depth, d.y + my * 10 * d.depth,
+                        d.r, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(" + rgb + "," + (.75 * tw) + ")";
+                ctx.shadowColor = "rgba(" + rgb + ",.85)";
+                ctx.shadowBlur = 9 * tw;
                 ctx.fill();
                 if (!reduced) {
-                    st.y -= st.s;
-                    st.x += Math.sin(t / 1600 + st.phase) * 0.08;
-                    if (st.y < -4) { st.y = h + 4; st.x = Math.random() * w; }
+                    d.y -= d.s;
+                    d.x += Math.sin(t / 1800 + d.phase) * .07;
+                    if (d.y < -4) { d.y = h + 4; d.x = Math.random() * w; }
                 }
             });
+            ctx.shadowBlur = 0;
             if (!reduced) requestAnimationFrame(draw);
         }
         resize();
         window.addEventListener("resize", resize);
+        if (!reduced) {
+            head.addEventListener("pointermove", function (e) {
+                var r = head.getBoundingClientRect();
+                tx = (e.clientX - r.left) / r.width - .5;
+                ty = (e.clientY - r.top) / r.height - .5;
+            });
+        }
         requestAnimationFrame(draw);
     }
 
